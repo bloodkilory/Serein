@@ -1,0 +1,59 @@
+{
+  "fill" : {
+    "linear-gradient" : [
+      "srgb:0.93725,0.92549,0.90196,1.00000",
+      "srgb:0.78824,0.77255,0.73725,1.00000"
+    ]
+  },
+  "fill-specializations" : [
+    {
+      "appearance" : "dark",
+      "value" : {
+        "linear-gradient" : [
+          "srgb:0.22745,0.22353,0.21569,1.00000",
+          "srgb:0.10588,0.10196,0.09804,1.00000"
+        ]
+      }
+    }
+  ],
+  "groups" : [
+    {
+      "name" : "Dial",
+      "layers" : [
+        {
+          "name" : "dot",
+          "image-name" : "dot.png",
+          "glass" : false
+        },
+        {
+          "name" : "arc",
+          "image-name" : "arc.png",
+          "glass" : false
+        }
+      ]
+    },
+    {
+      "name" : "Housing",
+      "layers" : [
+        {
+          "name" : "boss-sheen",
+          "image-name" : "boss-sheen.png",
+          "glass" : false
+        },
+        {
+          "name" : "groove",
+          "image-name" : "groove.png",
+          "glass" : false
+        },
+        {
+          "name" : "chassis-sheen",
+          "image-name" : "chassis-sheen.png",
+          "glass" : false
+        }
+      ]
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : "shared"
+  }
+}
