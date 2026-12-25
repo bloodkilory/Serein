@@ -1019,7 +1019,44 @@ struct CoreChecks {
             )
         }
 
-        print("通过：卸载归属、符号链接、目录替换、重复安装包、诊断日志、逐项移动、语义命名、流式扫描、可退出应用过滤、对比度和监控数据。")
+        // MenuBarHider 核心过滤与键推导检查
+        require(!MenuBarHiderTools.isEligibleThirdPartyBundleID("com.apple.controlcenter"), "系统应用不应列为可原生隐藏候选")
+        require(!MenuBarHiderTools.isEligibleThirdPartyBundleID("local.xtt.serein"), "Serein 自身不应列为可隐藏候选")
+        require(MenuBarHiderTools.isEligibleThirdPartyBundleID("com.anthropic.claudefordesktop"), "第三方非系统应用应通过候选过滤")
+        require(
+            MenuBarHiderTools.derivedVisibleCCKeys(from: ["NSStatusItem Preferred Position Item-0", "OtherKey"]) == ["NSStatusItem VisibleCC Item-0"],
+            "应从 Preferred Position 推导对应的 VisibleCC 键"
+        )
+        require(
+            MenuBarHiderTools.derivedVisibleCCKeys(from: []) == ["NSStatusItem VisibleCC Item-0"],
+            "无偏好键时应兜底返回 Item-0"
+        )
+        let testSuiteName = "local.xtt.serein.check.\(UUID().uuidString)"
+        if let testDefaults = UserDefaults(suiteName: testSuiteName) {
+            defer { testDefaults.removePersistentDomain(forName: testSuiteName) }
+            MenuBarHiderTools.recordManagedHidden(
+                bundleIdentifier: "com.example.trayapp",
+                keys: ["NSStatusItem VisibleCC Item-0"],
+                hidden: true,
+                defaults: testDefaults
+            )
+            require(
+                MenuBarHiderTools.managedHiddenMap(defaults: testDefaults)["com.example.trayapp"] == ["NSStatusItem VisibleCC Item-0"],
+                "应持久化记录已托管原生隐藏的应用及键名"
+            )
+            MenuBarHiderTools.recordManagedHidden(
+                bundleIdentifier: "com.example.trayapp",
+                keys: ["NSStatusItem VisibleCC Item-0"],
+                hidden: false,
+                defaults: testDefaults
+            )
+            require(
+                MenuBarHiderTools.managedHiddenMap(defaults: testDefaults)["com.example.trayapp"] == nil,
+                "恢复显示后应从托管隐藏清单移除，避免退出守护再次写回隐藏"
+            )
+        }
+
+        print("通过：卸载归属、符号链接、目录替换、重复安装包、诊断日志、逐项移动、语义命名、流式扫描、可退出应用过滤、菜单栏原生隐藏规则、对比度和监控数据。")
     }
 
     static func contrastWithWhite(_ color: NSColor) -> Double {

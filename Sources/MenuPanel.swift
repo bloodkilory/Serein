@@ -7,6 +7,7 @@ private enum Screen: Equatable {
     case memory
     case junk
     case applications
+    case menuBar
     case uninstall(InstalledApp)
 
     var title: String {
@@ -15,6 +16,7 @@ private enum Screen: Equatable {
         case .memory: "清理内存"
         case .junk: "垃圾清理"
         case .applications: "强力卸载"
+        case .menuBar: "状态栏隐藏"
         case let .uninstall(app): app.name
         }
     }
@@ -26,16 +28,17 @@ private enum Screen: Equatable {
 
     var preferredHeight: CGFloat {
         switch self {
-        case .overview: 412
+        case .overview: 478
         case .memory: 500
         case .applications: 510
+        case .menuBar: 528
         case .junk, .uninstall: 536
         }
     }
 
     static func == (lhs: Screen, rhs: Screen) -> Bool {
         switch (lhs, rhs) {
-        case (.overview, .overview), (.memory, .memory), (.junk, .junk), (.applications, .applications): true
+        case (.overview, .overview), (.memory, .memory), (.junk, .junk), (.applications, .applications), (.menuBar, .menuBar): true
         case let (.uninstall(a), .uninstall(b)): a.id == b.id
         default: false
         }
@@ -101,6 +104,15 @@ private final class PanelState: ObservableObject {
     @Published var previousDiskAvailable: Int64 = 0
     @Published var previousUsedBytes: UInt64 = 0
     @Published var previousSelectedBytes: Int64 = 0
+    @Published var menuBarCandidates: [MenuBarHideCandidate] = []
+    @Published var menuBarSelected = Set<String>()
+    @Published var menuBarSearch = ""
+    @Published var menuBarLoading = false
+    @Published var menuBarResult: MenuBarHideActionResult?
+    @Published var menuBarPendingRelaunchIDs = Set<String>()
+    @Published var menuBarHasAccessibility = MenuBarHiderTools.hasAccessibilityPermission
+
+    var menuBarScanTask: Task<Void, Never>?
 
     var scanTask: Task<Void, Never>?
     var scanCancelFlag: ScanCancellation?
@@ -200,7 +212,7 @@ private final class PanelState: ObservableObject {
 
 struct MenuPanel: View {
     static let width: CGFloat = 416
-    static let size = NSSize(width: width, height: 412)
+    static let size = NSSize(width: width, height: 470)
 
     let monitor: Monitoring
     @ObservedObject var coordinator: PopoverCoordinator
@@ -211,6 +223,7 @@ struct MenuPanel: View {
     @StateObject private var state = PanelState()
     @FocusState private var appSearchFocused: Bool
     @FocusState private var junkSearchFocused: Bool
+    @FocusState private var menuBarSearchFocused: Bool
     @State private var permissionPathsOverflow = false
     @Namespace private var trayNamespace
 
@@ -230,11 +243,11 @@ struct MenuPanel: View {
     }
 
     private var canReleaseAfterClosing: Bool {
-        guard !state.working && !state.reclaiming && !hasOverlay && state.terminatingPIDs.isEmpty else {
+        guard !state.working && !state.reclaiming && !state.menuBarLoading && !hasOverlay && state.terminatingPIDs.isEmpty else {
             return false
         }
         switch state.screen {
-        case .overview, .memory, .applications:
+        case .overview, .memory, .applications, .menuBar:
             return true
         case .junk, .uninstall:
             return state.items.isEmpty && state.moveResult == nil
@@ -255,6 +268,7 @@ struct MenuPanel: View {
                     case .overview: overview
                     case .memory: memoryPanel
                     case .applications: appList
+                    case .menuBar: menuBarPanel
                     case .junk, .uninstall: review
                     }
                 }
@@ -285,11 +299,7 @@ struct MenuPanel: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
-            ZStack {
-                Rectangle().fill(.thickMaterial)
-                Color(nsColor: .windowBackgroundColor).opacity(0.88)
-            }
-            .ignoresSafeArea()
+            SereinSurfaceBackground()
         }
         .overlay {
             shortcutLayer
@@ -339,12 +349,12 @@ struct MenuPanel: View {
             if state.appListError != nil { state.appListError = nil }
         }
         .onChange(of: state.screen) { next in
-            let height = (next == .overview && state.overviewToast != nil) ? 444 : next.preferredHeight
+            let height = (next == .overview && state.overviewToast != nil) ? 514 : next.preferredHeight
             coordinator.setPreferredHeight(height, animated: true)
         }
         .onChange(of: state.overviewToast) { toast in
             guard state.screen == .overview else { return }
-            coordinator.setPreferredHeight(toast != nil ? 444 : state.screen.preferredHeight, animated: true)
+            coordinator.setPreferredHeight(toast != nil ? 514 : state.screen.preferredHeight, animated: true)
         }
         .onChange(of: state.selected) { _ in
             state.previousSelectedBytes = selectedBytes
@@ -478,8 +488,9 @@ struct MenuPanel: View {
                     Image(nsImage: appIcon)
                         .resizable()
                         .frame(width: 40, height: 40)
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                         .shadow(color: .black.opacity(0.16), radius: 5, y: 2)
+                        .accessibilityHidden(true)
                 } else {
                     ZStack {
                         Circle()
@@ -594,20 +605,19 @@ struct MenuPanel: View {
             }
         }
         .padding(16)
-        .background {
-            ZStack {
-                shape.fill(.thickMaterial)
-                    .shadow(color: .black.opacity(0.28), radius: 18, y: 8)
-                shape.fill(
-                    RadialGradient(
-                        colors: [accent.opacity(dark ? 0.14 : 0.08), .clear],
-                        center: .topLeading,
-                        startRadius: 8,
-                        endRadius: 220
+                .background {
+                    SereinSurfaceBackground(tintOpacityLight: 0.62, tintOpacityDark: 0.68)
+                        .clipShape(shape)
+                        .shadow(color: .black.opacity(0.28), radius: 18, y: 8)
+                    shape.fill(
+                        RadialGradient(
+                            colors: [accent.opacity(dark ? 0.14 : 0.08), .clear],
+                            center: .topLeading,
+                            startRadius: 8,
+                            endRadius: 220
+                        )
                     )
-                )
-            }
-        }
+                }
         .overlay {
             shape.strokeBorder(
                 LinearGradient(
@@ -742,28 +752,26 @@ struct MenuPanel: View {
                     .buttonStyle(SubtlePillButtonStyle())
                     .keyboardShortcut(.cancelAction)
                 Button("打开系统设置") {
-                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
-                        NSWorkspace.shared.open(url)
-                    }
+                    dismissOverlay()
+                    PermissionGuideController.shared.show(kind: .fullDiskAccess)
                 }
                 .buttonStyle(ProminentFillButtonStyle(fill: MeterTone.buttonFillColor(.warning)))
             }
         }
         .padding(16)
-        .background {
-            ZStack {
-                shape.fill(.thickMaterial)
-                    .shadow(color: .black.opacity(0.28), radius: 18, y: 8)
-                shape.fill(
-                    RadialGradient(
-                        colors: [accent.opacity(dark ? 0.14 : 0.08), .clear],
-                        center: .topLeading,
-                        startRadius: 8,
-                        endRadius: 220
+                .background {
+                    SereinSurfaceBackground(tintOpacityLight: 0.62, tintOpacityDark: 0.68)
+                        .clipShape(shape)
+                        .shadow(color: .black.opacity(0.28), radius: 18, y: 8)
+                    shape.fill(
+                        RadialGradient(
+                            colors: [accent.opacity(dark ? 0.14 : 0.08), .clear],
+                            center: .topLeading,
+                            startRadius: 8,
+                            endRadius: 220
+                        )
                     )
-                )
-            }
-        }
+                }
         .overlay {
             shape.strokeBorder(
                 LinearGradient(
@@ -825,9 +833,9 @@ struct MenuPanel: View {
                 } label: {
                     Image(systemName: "ellipsis.circle")
                         .font(.system(size: 14, weight: .medium))
-                        .foregroundColor(Color.sereinSecondary)
+                        .foregroundStyle(Color.sereinSecondary)
                         .frame(width: 27, height: 27)
-                        .contentShape(Rectangle())
+                        .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
                 .tint(Color.sereinSecondary)
                 .menuStyle(.borderlessButton)
@@ -870,12 +878,17 @@ struct MenuPanel: View {
                 ActionRowView(title: "垃圾清理", detail: "扫描缓存、日志和构建产物", icon: "sparkle.magnifyingglass", ink: ink) {
                     scanJunk()
                 }
+                Divider().padding(.leading, 52)
+                ActionRowView(title: "状态栏隐藏", detail: "选择可原生隐藏的菜单栏图标并执行隐藏", icon: "eye.slash", ink: ink) {
+                    openMenuBarHider()
+                }
             }
             .padding(.vertical, 2)
             if let toast = state.overviewToast {
                 HStack(spacing: 6) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.system(size: 10.5))
+                        .accessibilityHidden(true)
                     Text(toast)
                         .font(.system(size: 11.5, weight: .medium))
                 }
@@ -1181,12 +1194,476 @@ struct MenuPanel: View {
                     }
                     .padding(.horizontal, 10).padding(.vertical, 5)
                 }
+                .sereinScrollEdge()
             }
         }
         .onAppear {
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(60))
                 if state.screen == .applications { appSearchFocused = true }
+            }
+        }
+    }
+
+    // MARK: - Menu Bar Hider
+
+    private var matchingMenuBarCandidates: [MenuBarHideCandidate] {
+        let q = state.menuBarSearch.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { return state.menuBarCandidates }
+        return state.menuBarCandidates.filter {
+            $0.name.localizedCaseInsensitiveContains(q)
+                || $0.bundleIdentifier.localizedCaseInsensitiveContains(q)
+                || ($0.note?.localizedCaseInsensitiveContains(q) ?? false)
+        }
+    }
+
+    private var nativeHideableCandidates: [MenuBarHideCandidate] {
+        matchingMenuBarCandidates.filter(\.canNativeHide)
+    }
+
+    private var sandboxedMenuBarCandidates: [MenuBarHideCandidate] {
+        matchingMenuBarCandidates.filter { !$0.canNativeHide }
+    }
+
+    private var selectedMenuBarCandidates: [MenuBarHideCandidate] {
+        state.menuBarCandidates.filter { state.menuBarSelected.contains($0.id) && $0.canNativeHide }
+    }
+
+    private var menuBarSelectionAllHidden: Bool {
+        let sel = selectedMenuBarCandidates
+        return !sel.isEmpty && sel.allSatisfy(\.isSystemHidden)
+    }
+
+    private var menuBarPanel: some View {
+        let dark = colorScheme == .dark
+        let hideable = nativeHideableCandidates
+        let sandboxed = sandboxedMenuBarCandidates
+
+        return VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                HStack(spacing: 7) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(Color.sereinSecondary)
+                        .accessibilityHidden(true)
+                    TextField("", text: $state.menuBarSearch, prompt: Text("搜索可原生隐藏的应用").foregroundColor(Color.sereinSecondary))
+                        .textFieldStyle(.plain)
+                        .focused($menuBarSearchFocused)
+                        .onExitCommand {
+                            if !state.menuBarSearch.isEmpty {
+                                state.menuBarSearch = ""
+                            } else {
+                                goBack()
+                            }
+                        }
+                    if !state.menuBarSearch.isEmpty {
+                        Button { state.menuBarSearch = "" } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.system(size: 12))
+                                .foregroundStyle(Color.sereinSecondary)
+                                .frame(width: 20, height: 20)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .help("清除搜索")
+                        .accessibilityLabel("清除搜索")
+                    }
+                }
+                .padding(.horizontal, 9).frame(height: 29)
+                .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .strokeBorder(menuBarSearchFocused ? ink.opacity(0.82) : (dark ? Color.white.opacity(0.36) : Color.black.opacity(0.45)),
+                                      lineWidth: menuBarSearchFocused ? 1.2 : 1)
+                        .allowsHitTesting(false)
+                }
+                .animation(MotionFeedback.quick, value: menuBarSearchFocused)
+
+                Button {
+                    refreshMenuBarCandidates()
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.system(size: 11.5, weight: .semibold))
+                }
+                .buttonStyle(SubtlePillButtonStyle(iconOnly: true))
+                .disabled(state.menuBarLoading || hasOverlay)
+                .keyboardShortcut("r", modifiers: .command)
+                .help("重新扫描菜单栏图标")
+                .accessibilityLabel("重新扫描菜单栏图标")
+
+                Button("系统设置") {
+                    MenuBarHiderTools.openMenuBarSystemSettings()
+                }
+                .buttonStyle(SubtlePillButtonStyle())
+                .help("打开 macOS「系统设置 → 菜单栏」")
+            }
+            .padding(.horizontal, Self.inset)
+            .frame(height: 53)
+            .background {
+                Button("") { menuBarSearchFocused = true }
+                    .keyboardShortcut("f", modifiers: .command)
+                    .frame(width: 0, height: 0).opacity(0)
+                    .accessibilityHidden(true)
+            }
+
+            if !state.menuBarHasAccessibility {
+                HStack(spacing: 8) {
+                    Image(systemName: "info.circle.fill")
+                        .font(.system(size: 12))
+                        .foregroundStyle(ink)
+                        .accessibilityHidden(true)
+                    Text("已读取偏好中的可隐藏应用；授辅助功能可补充扫描全部实时折叠区。")
+                        .font(.system(size: 11))
+                        .foregroundStyle(Color.sereinSecondary)
+                        .lineLimit(2)
+                    Spacer(minLength: 4)
+                    Button("去授权") {
+                        PermissionGuideController.shared.show(kind: .accessibility) {
+                            state.menuBarHasAccessibility = MenuBarHiderTools.hasAccessibilityPermission
+                            if state.screen == .menuBar {
+                                refreshMenuBarCandidates()
+                            }
+                        }
+                    }
+                    .buttonStyle(SubtlePillButtonStyle(tint: ink, active: true, compact: true))
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .background(ink.opacity(dark ? 0.14 : 0.08), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .padding(.horizontal, Self.inset)
+                .padding(.bottom, 8)
+            }
+
+            if let result = state.menuBarResult {
+                menuBarResultBanner(result, dark: dark)
+                    .padding(.horizontal, Self.inset)
+                    .padding(.bottom, 8)
+            }
+
+            Divider()
+
+            if state.menuBarLoading {
+                VStack(spacing: 12) {
+                    ZStack {
+                        Circle()
+                            .stroke(ink.opacity(0.18), lineWidth: 1.5)
+                            .frame(width: 44, height: 44)
+                        PulseStatusDot(color: ink, size: 7, active: true)
+                    }
+                    Text("正在扫描可原生隐藏的状态栏图标")
+                        .font(.system(size: 12.5, weight: .medium))
+                        .foregroundStyle(Color.sereinSecondary)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if hideable.isEmpty && sandboxed.isEmpty {
+                loading(state.menuBarSearch.isEmpty ? "没有发现可原生隐藏的第三方图标" : "没有匹配的应用", spinner: false)
+            } else {
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 3) {
+                        if !hideable.isEmpty {
+                            HStack(spacing: 6) {
+                                Text("支持原生隐藏（\(hideable.count)）")
+                                    .font(.system(size: 11, weight: .semibold))
+                                    .foregroundStyle(Color.sereinSecondary)
+                                Spacer()
+                                let selectableIDs = hideable.filter { !$0.isSystemHidden }.map(\.id)
+                                if !selectableIDs.isEmpty {
+                                    let allSelected = selectableIDs.allSatisfy { state.menuBarSelected.contains($0) }
+                                    Button(allSelected ? "取消全选" : "全选未隐藏") {
+                                        MotionFeedback.haptic(.alignment)
+                                        if allSelected {
+                                            state.menuBarSelected.subtract(selectableIDs)
+                                        } else {
+                                            state.menuBarSelected.formUnion(selectableIDs)
+                                        }
+                                    }
+                                    .buttonStyle(.link)
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(ink)
+                                }
+                            }
+                            .padding(.horizontal, 8)
+                            .padding(.top, 4)
+                            .padding(.bottom, 2)
+
+                            ForEach(hideable) { item in
+                                MenuBarHideRowView(
+                                    item: item,
+                                    icon: item.appPath.map { state.icon(for: $0) },
+                                    isSelected: state.menuBarSelected.contains(item.id),
+                                    needsRelaunch: state.menuBarPendingRelaunchIDs.contains(item.id),
+                                    tint: ink,
+                                    fillColor: MeterTone.buttonFillColor(.storage),
+                                    onToggleSelect: {
+                                        MotionFeedback.haptic(.alignment)
+                                        if state.menuBarSelected.contains(item.id) {
+                                            state.menuBarSelected.remove(item.id)
+                                        } else {
+                                            state.menuBarSelected.insert(item.id)
+                                        }
+                                    },
+                                    onQuickRestore: {
+                                        applyMenuBarVisibility(hidden: false, targets: [item])
+                                    },
+                                    onRelaunch: {
+                                        relaunchMenuBarCandidates([item])
+                                    }
+                                )
+                            }
+                        }
+
+                        if !sandboxed.isEmpty {
+                            Divider()
+                                .padding(.vertical, 6)
+                                .padding(.horizontal, 8)
+
+                            HStack(spacing: 6) {
+                                Text("沙盒应用 · 请在系统设置中即时开关（\(sandboxed.count)）")
+                                    .font(.system(size: 11, weight: .semibold))
+                                    .foregroundStyle(Color.sereinSecondary)
+                                Spacer()
+                            }
+                            .padding(.horizontal, 8)
+                            .padding(.bottom, 2)
+
+                            ForEach(sandboxed) { item in
+                                HStack(spacing: 9) {
+                                    Group {
+                                        if let path = item.appPath {
+                                            Image(nsImage: state.icon(for: path)).resizable()
+                                        } else {
+                                            Image(systemName: "app")
+                                        }
+                                    }
+                                    .frame(width: 24, height: 24)
+                                    .clipShape(RoundedRectangle(cornerRadius: 5.5, style: .continuous))
+                                    .accessibilityHidden(true)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(item.name)
+                                            .font(.system(size: 12.5, weight: .medium))
+                                            .lineLimit(1)
+                                        Text("容器受系统保护，不支持直接写入偏好")
+                                            .font(.system(size: 10.5))
+                                            .foregroundStyle(Color.sereinSecondary)
+                                            .lineLimit(1)
+                                    }
+                                    Spacer(minLength: 6)
+                                    Button("去设置") {
+                                        MenuBarHiderTools.openMenuBarSystemSettings()
+                                    }
+                                    .buttonStyle(SubtlePillButtonStyle(compact: true))
+                                }
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 6)
+                                .contextMenu {
+                                    if let path = item.appPath {
+                                        Button("在访达中显示") {
+                                            NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
+                                        }
+                                    }
+                                    Button("拷贝 Bundle ID") {
+                                        let pb = NSPasteboard.general
+                                        pb.clearContents()
+                                        pb.setString(item.bundleIdentifier, forType: .string)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                }
+                .sereinScrollEdge()
+            }
+        }
+    }
+
+    private func menuBarResultBanner(_ result: MenuBarHideActionResult, dark: Bool) -> some View {
+        let hasFailure = !result.failed.isEmpty
+        let tone: MeterTone = hasFailure ? .warning : .normal
+        let tint = MeterTone.toneColor(tone)
+        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        let affectedRunning = state.menuBarCandidates.filter {
+            result.appliedIDs.contains($0.id)
+                && state.menuBarPendingRelaunchIDs.contains($0.id)
+                && $0.isRunning
+        }
+
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 7) {
+                Image(systemName: hasFailure ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                    .font(.system(size: 13))
+                    .foregroundStyle(tint)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1.5) {
+                    Text(result.wasRestoring
+                         ? "已恢复 \(result.appliedNames.count) 个应用的原生显示"
+                         : "已为 \(result.appliedNames.count) 个应用写入原生隐藏")
+                        .font(.system(size: 12, weight: .semibold))
+                    if !affectedRunning.isEmpty {
+                        Text("重启对应运行中的应用后即可立即生效（彻底从菜单栏消失或恢复）")
+                            .font(.system(size: 10.5))
+                            .foregroundStyle(Color.sereinSecondary)
+                    } else if let firstFail = result.failed.first {
+                        Text("\(firstFail.name)：\(firstFail.reason)")
+                            .font(.system(size: 10.5))
+                            .foregroundStyle(Color.sereinSecondary)
+                    }
+                }
+                Spacer(minLength: 4)
+                Button {
+                    withAnimation(MotionFeedback.quick) { state.menuBarResult = nil }
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(Color.sereinSecondary)
+                        .frame(width: 22, height: 22)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help("关闭提示")
+                .accessibilityLabel("关闭提示")
+            }
+
+            if !affectedRunning.isEmpty && !selectedMenuBarCandidates.isEmpty {
+                HStack(spacing: 8) {
+                    Button("重启这 \(affectedRunning.count) 个应用立即生效") {
+                        relaunchMenuBarCandidates(affectedRunning)
+                    }
+                    .buttonStyle(SubtlePillButtonStyle(tint: ink, active: true, compact: true))
+                    Spacer()
+                }
+                .padding(.leading, 20)
+            }
+        }
+        .padding(10)
+        .background(tint.opacity(dark ? 0.12 : 0.08), in: shape)
+        .overlay {
+            shape.strokeBorder(tint.opacity(0.24), lineWidth: 1)
+                .allowsHitTesting(false)
+        }
+    }
+
+    @ViewBuilder
+    private var menuBarFooterContent: some View {
+        let selected = selectedMenuBarCandidates
+        let isRestoring = menuBarSelectionAllHidden
+        let pendingRunning = state.menuBarCandidates.filter {
+            state.menuBarPendingRelaunchIDs.contains($0.id) && $0.isRunning
+        }
+
+        VStack(alignment: .leading, spacing: 2.5) {
+            if !selected.isEmpty {
+                Text(isRestoring ? "已选 \(selected.count) 项 · 将恢复原生显示" : "已选 \(selected.count) 项 · 将执行原生隐藏")
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(Color.primary)
+                    .lineLimit(1)
+                Text("通过 macOS 原生 VisibleCC 偏好控制，可随时恢复")
+                    .font(.caption2)
+                    .foregroundStyle(Color.sereinSecondary)
+                    .lineLimit(1)
+            } else if !pendingRunning.isEmpty {
+                Text("\(pendingRunning.count) 个应用待重启生效")
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(MeterTone.toneColor(.warning))
+                Text("点击右侧按钮或手动重启对应应用即可生效")
+                    .font(.caption2)
+                    .foregroundStyle(Color.sereinSecondary)
+            } else {
+                Text("勾选不关心的第三方图标")
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(Color.sereinSecondary)
+                Text("写入原生隐藏后，系统原生 >> 展开也不会再出现")
+                    .font(.caption2)
+                    .foregroundStyle(Color.sereinSecondary)
+            }
+        }
+        Spacer()
+        if selected.isEmpty && !pendingRunning.isEmpty {
+            Button("重启生效 (\(pendingRunning.count))") {
+                relaunchMenuBarCandidates(pendingRunning)
+            }
+            .buttonStyle(ProminentFillButtonStyle(fill: MeterTone.buttonFillColor(.storage)))
+        } else {
+            Button {
+                applyMenuBarVisibility(hidden: !isRestoring, targets: selected)
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: isRestoring ? "eye" : "eye.slash")
+                        .font(.system(size: 11, weight: .semibold))
+                        .accessibilityHidden(true)
+                    Text(isRestoring ? "恢复显示" : "执行隐藏")
+                }
+            }
+            .buttonStyle(ProminentFillButtonStyle(fill: MeterTone.buttonFillColor(isRestoring ? .normal : .storage)))
+            .disabled(selected.isEmpty || state.menuBarLoading || hasOverlay)
+        }
+    }
+
+    private func openMenuBarHider() {
+        guard state.workKind != .moving && !state.reclaiming && !hasOverlay else { return }
+        cancelActiveScan()
+        state.menuBarResult = nil
+        show(.menuBar, direction: 1)
+        refreshMenuBarCandidates()
+    }
+
+    private func refreshMenuBarCandidates() {
+        state.menuBarScanTask?.cancel()
+        state.menuBarLoading = true
+        state.menuBarHasAccessibility = MenuBarHiderTools.hasAccessibilityPermission
+        state.menuBarScanTask = Task { @MainActor in
+            let discovered = await MenuBarHiderTools.scanCandidates(includeOverflowScan: true)
+            guard !Task.isCancelled else { return }
+            state.menuBarCandidates = discovered
+            let validIDs = Set(discovered.filter(\.canNativeHide).map(\.id))
+            state.menuBarSelected = state.menuBarSelected.intersection(validIDs)
+            state.menuBarLoading = false
+        }
+    }
+
+    private func applyMenuBarVisibility(hidden: Bool, targets: [MenuBarHideCandidate]) {
+        guard !targets.isEmpty else { return }
+        let result = MenuBarHiderTools.setNativeHidden(hidden, for: targets)
+        state.menuBarResult = result
+        for id in result.appliedIDs {
+            state.menuBarSelected.remove(id)
+            if targets.first(where: { $0.id == id })?.isRunning == true {
+                state.menuBarPendingRelaunchIDs.insert(id)
+            }
+        }
+        MotionFeedback.haptic(.levelChange)
+        refreshMenuBarCandidates()
+    }
+
+    private func relaunchMenuBarCandidates(_ targets: [MenuBarHideCandidate]) {
+        guard !targets.isEmpty else { return }
+        MotionFeedback.haptic(.alignment)
+        let targetIDs = Set(targets.map(\.id))
+        withAnimation(MotionFeedback.quick) {
+            if let result = state.menuBarResult,
+               result.failed.isEmpty,
+               Set(result.appliedIDs).isSubset(of: targetIDs) {
+                state.menuBarResult = nil
+            }
+        }
+        state.menuBarLoading = true
+        Task { @MainActor in
+            let relaunchedIDs = await MenuBarHiderTools.relaunchApplications(targets)
+            state.menuBarPendingRelaunchIDs.subtract(relaunchedIDs)
+            if let result = state.menuBarResult,
+               result.failed.isEmpty,
+               !result.appliedIDs.contains(where: { state.menuBarPendingRelaunchIDs.contains($0) }) {
+                withAnimation(MotionFeedback.quick) {
+                    state.menuBarResult = nil
+                }
+            }
+            if !relaunchedIDs.isEmpty {
+                try? await Task.sleep(for: .seconds(2.0))
+            }
+            if state.screen == .menuBar {
+                refreshMenuBarCandidates()
+            } else {
+                state.menuBarLoading = false
             }
         }
     }
@@ -1319,6 +1796,7 @@ struct MenuPanel: View {
                     }
                     .padding(.horizontal, 10)
                 }
+                .sereinScrollEdge()
             }
         }
     }
@@ -1413,7 +1891,10 @@ struct MenuPanel: View {
 
             if state.screen == .junk && state.showJunkSearch {
                 HStack(spacing: 7) {
-                    Image(systemName: "magnifyingglass").foregroundStyle(Color.sereinSecondary).font(.system(size: 12))
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(Color.sereinSecondary)
+                        .font(.system(size: 12))
+                        .accessibilityHidden(true)
                     TextField("", text: $state.junkSearch, prompt: Text("筛选文件名、分类或路径").foregroundColor(Color.sereinSecondary))
                         .textFieldStyle(.plain)
                         .font(.system(size: 12))
@@ -1540,6 +2021,7 @@ struct MenuPanel: View {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.system(size: 12))
                         .foregroundStyle(MeterTone.toneColor(.warning))
+                        .accessibilityHidden(true)
                     Text(state.uninstallQuitStatus ?? "\(runningApp.name) 正在运行，卸载前需先退出")
                         .font(.system(size: 12, weight: .medium))
                         .lineLimit(1)
@@ -1696,6 +2178,7 @@ struct MenuPanel: View {
                         }
                         .padding(.horizontal, 10).padding(.vertical, 6)
                     }
+                    .sereinScrollEdge()
                     .disabled(state.working)
                 }
 
@@ -2018,6 +2501,8 @@ struct MenuPanel: View {
                     }
                 }
                 Spacer()
+            case .menuBar:
+                menuBarFooterContent
             case .junk, .uninstall:
                 if state.workKind == .scanning && state.items.isEmpty {
                     VStack(alignment: .leading, spacing: 2.5) {
@@ -2123,7 +2608,8 @@ struct MenuPanel: View {
             }
         }
         .padding(.horizontal, Self.inset)
-        .frame(height: 56)
+        .padding(.vertical, 8)
+        .frame(minHeight: 56)
         .background {
             if !hasOverlay {
                 Color.clear.matchedGeometryEffect(id: "traySurface", in: trayNamespace)
@@ -2260,6 +2746,8 @@ struct MenuPanel: View {
             showApplications()
         case .junk:
             scanJunk()
+        case .menuBar:
+            openMenuBarHider()
         }
     }
 
@@ -2318,6 +2806,9 @@ struct MenuPanel: View {
         state.appSizingTask?.cancel()
         state.appSizingTask = nil
         state.appSizing = false
+        state.menuBarScanTask?.cancel()
+        state.menuBarScanTask = nil
+        state.menuBarLoading = false
         state.scanToken = UUID()
         state.scanProgress = nil
         if state.workKind == .scanning {
@@ -3103,7 +3594,7 @@ private struct CategoryHeaderView: View {
                         .truncationMode(.tail)
                     if isRecommended {
                         Text("推荐")
-                            .font(.system(size: 9.5, weight: .semibold))
+                            .font(.system(size: 10, weight: .semibold))
                             .foregroundStyle(MeterTone.toneColor(.normal))
                             .padding(.horizontal, 5).padding(.vertical, 1)
                             .background(MeterTone.toneColor(.normal).opacity(0.12), in: Capsule())
@@ -3256,6 +3747,10 @@ private struct CandidateRowView: View {
         .animation(MotionFeedback.quick, value: isSelected)
         .contentShape(rowShape)
         .onTapGesture { onToggle() }
+        .accessibilityAction(named: Text(isSelected ? "取消选择" : "选择")) {
+            guard !isDisabled, item.blockedReason == nil else { return }
+            onToggle()
+        }
         .onHover { hovering in
             withAnimation(MotionFeedback.quick) { isHovered = hovering }
         }
@@ -3279,9 +3774,121 @@ private struct CandidateRowView: View {
     private func tag(_ text: String, tone: MeterTone) -> some View {
         let color = MeterTone.toneColor(tone)
         return Text(text)
-            .font(.system(size: 9.5, weight: .semibold))
+            .font(.system(size: 10, weight: .semibold))
             .foregroundStyle(color)
             .padding(.horizontal, 5).padding(.vertical, 1)
+            .background(color.opacity(0.12), in: Capsule())
+    }
+}
+
+private struct MenuBarHideRowView: View {
+    let item: MenuBarHideCandidate
+    let icon: NSImage?
+    let isSelected: Bool
+    let needsRelaunch: Bool
+    let tint: Color
+    let fillColor: Color
+    let onToggleSelect: () -> Void
+    let onQuickRestore: () -> Void
+    let onRelaunch: () -> Void
+
+    @State private var isHovered = false
+
+    var body: some View {
+        let rowShape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+
+        HStack(spacing: 8) {
+            TriStateCheckbox(
+                state: isSelected ? .on : .off,
+                tint: tint,
+                fillColor: fillColor,
+                disabled: false,
+                label: item.name,
+                action: onToggleSelect
+            )
+
+            Group {
+                if let icon {
+                    Image(nsImage: icon).resizable()
+                } else {
+                    Image(systemName: "app")
+                }
+            }
+            .frame(width: 24, height: 24)
+            .clipShape(RoundedRectangle(cornerRadius: 5.5, style: .continuous))
+            .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 5) {
+                    Text(item.name)
+                        .font(.system(size: 12.5, weight: .medium))
+                        .lineLimit(1)
+                    if item.isSystemHidden && needsRelaunch && item.isRunning {
+                        badge("待重启生效", color: MeterTone.toneColor(.warning))
+                    } else if item.isSystemHidden {
+                        badge("已原生隐藏", color: MeterTone.toneColor(.normal))
+                    } else if item.hasLivePosition && item.isInOverflow {
+                        badge("折叠区", color: tint)
+                    } else if item.hasLivePosition {
+                        badge("常驻栏", color: tint)
+                    } else if item.isRunning {
+                        badge("运行中", color: Color.sereinSecondary)
+                    }
+                }
+                if let note = item.note {
+                    Text(note)
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(Color.sereinSecondary)
+                        .lineLimit(1)
+                }
+            }
+
+            Spacer(minLength: 6)
+
+            if needsRelaunch && item.isRunning {
+                Button("重启生效", action: onRelaunch)
+                    .buttonStyle(SubtlePillButtonStyle(tint: tint, active: true, compact: true))
+            } else if item.isSystemHidden {
+                Button("恢复", action: onQuickRestore)
+                    .buttonStyle(SubtlePillButtonStyle(compact: true))
+            }
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6.5)
+        .background {
+            if isSelected {
+                rowShape.fill(tint.opacity(isHovered ? 0.13 : 0.085))
+            } else {
+                rowShape.fill(Color.primary.opacity(isHovered ? 0.045 : 0))
+            }
+        }
+        .contentShape(rowShape)
+        .onTapGesture { onToggleSelect() }
+        .accessibilityAction(named: Text(isSelected ? "取消选择" : "选择"), onToggleSelect)
+        .onHover { hovering in
+            withAnimation(MotionFeedback.quick) { isHovered = hovering }
+        }
+        .contextMenu {
+            if let path = item.appPath {
+                Button("在访达中显示") {
+                    NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
+                }
+            }
+            Button("拷贝 Bundle ID") {
+                let pb = NSPasteboard.general
+                pb.clearContents()
+                pb.setString(item.bundleIdentifier, forType: .string)
+            }
+        }
+        .help(item.bundleIdentifier)
+    }
+
+    private func badge(_ text: String, color: Color) -> some View {
+        Text(text)
+            .font(.system(size: 10, weight: .semibold))
+            .foregroundStyle(color)
+            .padding(.horizontal, 5)
+            .padding(.vertical, 1)
             .background(color.opacity(0.12), in: Capsule())
     }
 }

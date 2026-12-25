@@ -15,7 +15,12 @@ xcrun actool Resources/AppIcon.icon \
     --output-format human-readable-text >/dev/null
 cp Resources/AppIcon.icns "$app_dir/Contents/Resources/AppIcon.icns"
 xcrun swiftc -O -target "$(uname -m)-apple-macosx13.0" -module-name Serein Sources/*.swift -o "$app_dir/Contents/MacOS/Serein"
-codesign --force --sign - "$app_dir"
+sign_identity="$(security find-identity -v -p codesigning 2>/dev/null | grep -m1 'Apple Development' | sed -E 's/.*"([^"]+)".*/\1/' || true)"
+if [ -n "$sign_identity" ]; then
+    codesign --force --options runtime --sign "$sign_identity" --identifier local.xtt.serein "$app_dir"
+else
+    codesign --force --sign - "$app_dir"
+fi
 touch "$app_dir"
 codesign --verify --strict "$app_dir"
 print -r -- "$app_dir"

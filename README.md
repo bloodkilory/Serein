@@ -90,6 +90,7 @@
 
 | 模块 | 主要能力 |
 | --- | --- |
+| **状态栏隐藏** | 扫描非沙盒第三方菜单栏图标（无需权限读取偏好；授辅助功能可补充实时折叠区扫描），按 macOS 原生 `VisibleCC` 偏好写入隐藏或恢复，支持一键重启应用立即生效，并在退出时守护避免应用清空偏好；沙盒应用提供系统设置入口 |
 | **菜单栏实时状态** | 49 pt 紧凑启动盘容量环与十格内存占用条，每 2 秒低开销采样，平时保持安静，数值明显变化时以 150 ms 短缓动过渡 |
 | **清理内存** | 经管理员授权低优先级调用 macOS 自带 `purge` 回收文件缓存；按主进程与子进程树汇总内存占用，列出可退出的顶层用户应用，退出时由应用自行提示保存 |
 | **强力卸载** | 支持列表挑选或直接拖入 `.app`；自动识别应用包及归属明确的残留文件（缓存、偏好设置、应用数据、容器、App Group、跨厂商子目录、用户/系统启动项等），跳过共享更新器与其他应用数据；系统级启动项仅作只读提示 |
@@ -104,11 +105,11 @@
 
 ## 下载与安装
 
-1. 前往 [Releases](https://github.com/bloodkilory/Serein/releases/latest) 下载 `Serein-0.1.0-macOS-universal.dmg`（支持 Apple Silicon 与 Intel 通用架构，要求 macOS 13.0 及以上）。
+1. 前往 [Releases](https://github.com/bloodkilory/Serein/releases/latest) 下载 `Serein-0.2.0-macOS-universal.dmg`（支持 Apple Silicon 与 Intel 通用架构，要求 macOS 13.0 及以上）。
 2. 打开 `.dmg`，将 `Serein.app` 拖入「应用程序」文件夹。
 3. 可选：如需校验安装包完整性，可对照同版本下的 `SHA256SUMS.txt`。
 
-> 当前公开版本使用本地 ad-hoc 签名，未经 Apple 公证。首次打开若提示无法验证开发者，请在「访达」中右键应用选择「打开」，或在终端执行：
+> 当前公开版本使用 `Developer ID Application` 证书（Hardened Runtime）签名，但未经 Apple 公证。首次打开若被系统拦截，请在「访达」中右键应用选择「打开」，或在终端执行：
 >
 > ```sh
 > xattr -dr com.apple.quarantine /Applications/Serein.app

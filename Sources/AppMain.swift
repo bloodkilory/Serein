@@ -8,6 +8,7 @@ enum PanelRoute: Equatable, Sendable {
     case memory
     case applications
     case junk
+    case menuBar
 }
 
 @MainActor
@@ -155,6 +156,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private var busyTask: Task<Void, Never>?
     private var busyPhase: Double?
     private var appearanceObservation: NSKeyValueObservation?
+    private var menuBarTerminationGuard: NSKeyValueObservation?
     private var workspaceObservers: [NSObjectProtocol] = []
     private var globalClickMonitor: Any?
     private var localClickMonitor: Any?
@@ -196,6 +198,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             }
         }
         workspaceObservers.append(observer)
+        menuBarTerminationGuard = MenuBarHiderTools.startTerminationGuard()
         monitor.didSample = { [weak self] in self?.drawStatus() }
         monitor.start()
     }
@@ -269,6 +272,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         let junkItem = NSMenuItem(title: "垃圾清理", action: #selector(openJunk), keyEquivalent: "")
         junkItem.target = self
         menu.addItem(junkItem)
+        let menuBarItem = NSMenuItem(title: "状态栏隐藏", action: #selector(openMenuBar), keyEquivalent: "")
+        menuBarItem.target = self
+        menu.addItem(menuBarItem)
         menu.addItem(.separator())
         let quitItem = NSMenuItem(title: "退出 Serein", action: #selector(quitApp), keyEquivalent: "q")
         quitItem.target = self
@@ -281,6 +287,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     @objc private func openMemory() { navigateFromMenu(.memory) }
     @objc private func openApplications() { navigateFromMenu(.applications) }
     @objc private func openJunk() { navigateFromMenu(.junk) }
+    @objc private func openMenuBar() { navigateFromMenu(.menuBar) }
     @objc private func quitApp() { NSApplication.shared.terminate(nil) }
 
     private func navigateFromMenu(_ route: PanelRoute) {

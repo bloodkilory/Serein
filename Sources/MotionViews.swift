@@ -2,13 +2,62 @@ import AppKit
 import SwiftUI
 
 extension Color {
-    /// 双外观次级文字色：浅色模式下略深于系统默认 secondaryLabelColor，确保小字满足 WCAG AA 4.5:1。
+    /// 双外观次级文字色：浅色模式下略深于系统默认 secondaryLabelColor，增强对比度模式下进一步加深，确保小字满足 WCAG AA 4.5:1。
     static let sereinSecondary = Color(nsColor: NSColor(name: nil) { appearance in
-        if appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua {
+        let best = appearance.bestMatch(from: [
+            .accessibilityHighContrastDarkAqua,
+            .accessibilityHighContrastAqua,
+            .darkAqua,
+            .aqua
+        ])
+        switch best {
+        case .accessibilityHighContrastDarkAqua:
+            return NSColor(white: 0.90, alpha: 0.92)
+        case .accessibilityHighContrastAqua:
+            return NSColor(white: 0, alpha: 0.80)
+        case .darkAqua:
             return NSColor.secondaryLabelColor
+        default:
+            return NSColor(white: 0, alpha: 0.62)
         }
-        return NSColor(white: 0, alpha: 0.62)
     })
+}
+
+/// 统一的弹窗/浮窗背景层：尊重「减少透明度」，同时在 macOS 26+ 保留柔和材质通透感与可读性。
+struct SereinSurfaceBackground: View {
+    var tintOpacityLight: Double = 0.62
+    var tintOpacityDark: Double = 0.56
+
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    var body: some View {
+        let shouldOpaque = reduceTransparency || NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency
+        Group {
+            if shouldOpaque {
+                Color(nsColor: .windowBackgroundColor)
+            } else {
+                ZStack {
+                    Rectangle().fill(.regularMaterial)
+                    Color(nsColor: .windowBackgroundColor)
+                        .opacity(colorScheme == .dark ? tintOpacityDark : tintOpacityLight)
+                }
+            }
+        }
+        .ignoresSafeArea()
+    }
+}
+
+extension View {
+    /// macOS 26+ Liquid Glass 滚动边缘柔和过渡；旧系统平滑降级为原生行为。
+    @ViewBuilder
+    func sereinScrollEdge() -> some View {
+        if #available(macOS 26.0, *) {
+            self.scrollEdgeEffectStyle(.soft, for: .all)
+        } else {
+            self
+        }
+    }
 }
 
 extension MeterTone {
@@ -140,19 +189,21 @@ enum MotionFeedback {
     }
 }
 
-/// 轻磨砂玻璃卡片表面，带顶部镜面高光渐变描边。
+/// 轻磨砂玻璃卡片表面，带顶部镜面高光渐变描边；增强对比度模式下自动加粗边缘区分。
 struct GlassCardModifier: ViewModifier {
     let cornerRadius: CGFloat
     let tint: Color?
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.colorSchemeContrast) private var contrast
 
     func body(content: Content) -> some View {
         let dark = colorScheme == .dark
+        let increased = contrast == .increased
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        let topEdge = Color.white.opacity(dark ? 0.17 : 0.72)
-        let midEdge = Color.primary.opacity(dark ? 0.07 : 0.06)
-        let bottomEdge = Color.primary.opacity(dark ? 0.14 : 0.11)
+        let topEdge = Color.white.opacity(dark ? (increased ? 0.34 : 0.17) : (increased ? 0.90 : 0.72))
+        let midEdge = Color.primary.opacity(dark ? (increased ? 0.28 : 0.07) : (increased ? 0.26 : 0.06))
+        let bottomEdge = Color.primary.opacity(dark ? (increased ? 0.36 : 0.14) : (increased ? 0.32 : 0.11))
 
         content
             .background {
@@ -171,7 +222,7 @@ struct GlassCardModifier: ViewModifier {
                             startPoint: .top,
                             endPoint: .bottom
                         ),
-                        lineWidth: 1
+                        lineWidth: increased ? 1.25 : 1
                     )
                     .allowsHitTesting(false)
             }
@@ -192,15 +243,17 @@ struct AccentSwitchToggleStyle: ToggleStyle {
     var showLabel: Bool = true
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         let dark = colorScheme == .dark
+        let increased = contrast == .increased
         let trackWidth: CGFloat = compact ? 28 : 34
         let trackHeight: CGFloat = compact ? 16 : 20
         let knobSize: CGFloat = compact ? 12 : 16
         let offset = (trackWidth - trackHeight) / 2
-        let offTrack = dark ? Color.white.opacity(0.42) : Color.black.opacity(0.50)
+        let offTrack = dark ? Color.white.opacity(increased ? 0.56 : 0.42) : Color.black.opacity(increased ? 0.66 : 0.50)
 
         HStack(spacing: showLabel ? 5 : 0) {
             if showLabel {
@@ -273,22 +326,24 @@ struct SubtlePillButtonStyle: ButtonStyle {
         let iconOnly: Bool
         @Environment(\.isEnabled) private var isEnabled
         @Environment(\.colorScheme) private var colorScheme
+        @Environment(\.colorSchemeContrast) private var contrast
         @State private var isHovered = false
 
         var body: some View {
             let dark = colorScheme == .dark
+            let increased = contrast == .increased
             let accent = tint ?? Color.accentColor
             let height: CGFloat = compact ? 24 : 29
             let shape = RoundedRectangle(cornerRadius: compact ? 7 : 8, style: .continuous)
             let fill: Color = {
-                if active { return accent.opacity(isHovered ? 0.20 : 0.15) }
+                if active { return accent.opacity(isHovered ? 0.22 : (increased ? 0.20 : 0.15)) }
                 if configuration.isPressed && isEnabled { return Color.primary.opacity(0.13) }
                 if isHovered && isEnabled { return Color.primary.opacity(dark ? 0.11 : 0.085) }
-                return Color.primary.opacity(dark ? 0.075 : 0.055)
+                return Color.primary.opacity(dark ? (increased ? 0.11 : 0.075) : (increased ? 0.085 : 0.055))
             }()
             let stroke = active
-                ? accent.opacity(dark ? 0.45 : 0.36)
-                : Color.primary.opacity(isHovered ? 0.18 : 0.11)
+                ? accent.opacity(dark ? (increased ? 0.68 : 0.45) : (increased ? 0.60 : 0.36))
+                : Color.primary.opacity(isHovered ? (increased ? 0.34 : 0.18) : (increased ? 0.28 : 0.11))
 
             configuration.label
                 .lineLimit(1)
@@ -1515,6 +1570,12 @@ struct StorageBreakdownBar: View {
                     }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(seg.category) \(formatBytes(seg.bytes))")
+                    .accessibilityAddTraits(seg.isOther ? [] : .isButton)
+                    .accessibilityHint(seg.isOther ? "" : "展开该分类")
+                    .accessibilityAction {
+                        guard !seg.isOther else { return }
+                        onSelectCategory(seg.category)
+                    }
                 }
             }
             .frame(height: 11.5)
@@ -1828,7 +1889,9 @@ struct DropCollectorOverlay: View {
             if isTargeted {
                 ZStack {
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(.ultraThinMaterial)
+                        .fill(NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency
+                              ? AnyShapeStyle(Color(nsColor: .windowBackgroundColor))
+                              : AnyShapeStyle(.ultraThinMaterial))
                         .overlay {
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
                                 .fill(tint.opacity(0.08))
