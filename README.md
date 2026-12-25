@@ -21,6 +21,9 @@
   <img alt="系统要求" src="https://img.shields.io/badge/macOS-13.0%2B-333333?style=flat-square&logo=apple&logoColor=white">
   <img alt="架构支持" src="https://img.shields.io/badge/Arch-arm64%20%7C%20x86__64-D9541F?style=flat-square">
   <img alt="技术栈" src="https://img.shields.io/badge/SwiftUI%20%2B%20AppKit-原生构建-24292F?style=flat-square">
+  <a href="LICENSE">
+    <img alt="MIT License" src="https://img.shields.io/badge/License-MIT-8B5CF6?style=flat-square">
+  </a>
 </p>
 
 <p>
@@ -39,7 +42,7 @@
   <img alt="Serein v0.2.0 总览预览" src="docs/assets/og-preview.png" width="100%">
 </p>
 
-**Serein** 是一款常驻 macOS 菜单栏的原生轻量化系统维护工具，采用 SwiftUI + AppKit 构建，零 Electron、无遥测追踪。将**启动盘与物理内存实时仪表、清理内存、强力卸载、垃圾清理**与**原生 `VisibleCC` 状态栏图标隐藏**收敛在同一个安静克制的弹窗内，收起即释放视图与图标缓存。
+**Serein** 是一款常驻 macOS 菜单栏的**免费开源（MIT）**原生轻量化系统维护工具，采用 SwiftUI + AppKit 构建，零 Electron、无遥测追踪。将**启动盘与物理内存实时仪表、清理内存、强力卸载、垃圾清理**与**原生 `VisibleCC` 状态栏图标隐藏**收敛在同一个安静克制的弹窗内，收起即释放视图与图标缓存。
 
 **v0.2.0 更新亮点**：新增**状态栏隐藏**（写入 macOS 原生 `VisibleCC` 偏好、支持一键重启立即生效与退出守护）、完成 **Apple HIG（2026 版）** 全面整改（材质通透度、增强对比度/减少透明度、无障碍语义、`≥ 10 pt` 徽章字号、统一连续圆角与 macOS 26+ 滚动边缘过渡），发布包改用 **Developer ID Application** 证书（Hardened Runtime + 时间戳）签名。[下载 v0.2.0 安装包](https://github.com/bloodkilory/Serein/releases/latest) · [访问官方主页](https://bloodkilory.github.io/Serein/) · [English README](README.en.md)
 
@@ -100,7 +103,7 @@
 
 | 能力 | Serein | macOS 系统自带 | 常见商业清理 / 收纳工具 |
 | --- | --- | --- | --- |
-| 费用与隐私 | **免费 · 本地运行 · 无遥测** | 系统内置 | 通常按年订阅或分模块买断 |
+| 费用与隐私 | **免费开源（MIT）· 本地运行 · 无遥测** | 系统内置 | 通常按年订阅或分模块买断 |
 | 菜单栏磁盘 + 内存实时仪表 | 49 pt 圆环 + 十格内存条 | 需打开活动监视器与储存空间 | 多为独立收费监控工具 |
 | 开发者与缓存垃圾清理 | 流式扫描 + 实际分配块统计 + 安全推荐 | 基础大文件提示 | 常伴随重型后台守护进程 |
 | 强力卸载与残留归属 | **拖入 `.app` 自动关联并跳过共享组件** | 仅删除应用本体 | 多数支持 |

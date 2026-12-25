@@ -8,9 +8,9 @@
 
 ## 前置检查提示
 
-- [ ] 若计划提交 **Awesome Mac** 或开源社区列表，请先确认并补充仓库根目录的 `LICENSE` 文件（目前仓库未声明开源协议）。
+- [x] 已在仓库根目录补充标准 **MIT** `LICENSE` 文件（Copyright 2026 bloodkilory），符合 **Awesome Mac** 等开源列表收录要求。
 - [ ] 当前 `v0.2.0` 已用 `Developer ID Application`（Hardened Runtime + 时间戳）签名，尚未经过 Apple 公证；配置 `notarytool` 凭证后完成公证可进一步降低首次打开拦截率。
-- [ ] 若要接入 Google Search Console，请在验证站点后将对应 `google-site-verification` meta 标签填入 `docs/index.html` 与 `docs/en/index.html` 并提交 `sitemap.xml`。
+- [x] 已完成 **Google Search Console** 所有权验证（`HTML 标记`）并成功提交 `sitemap.xml`。
 
 ---
 
@@ -25,7 +25,7 @@
 ```markdown
 Adds [Serein](https://bloodkilory.github.io/Serein/en/) ([GitHub](https://github.com/bloodkilory/Serein)) to the utilities list in alphabetical order.
 
-Serein is a free, lightweight native SwiftUI + AppKit menu bar utility for macOS 13+ (Apple Silicon & Intel Universal binary, ~8.4 MB DMG, local-only, no telemetry):
+Serein is a free, MIT-licensed native SwiftUI + AppKit menu bar utility for macOS 13+ (Apple Silicon & Intel Universal binary, ~8.4 MB DMG, local-only, no telemetry):
 - 49 pt live startup disk ring & 10-segment memory gauge in the menu bar
 - Memory reclaim via authorized `purge` plus process-tree memory ranking
 - Drag-and-drop smart app uninstaller with precise residue matching and shared-updater protection

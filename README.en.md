@@ -21,6 +21,9 @@ Live disk &amp; memory gauge · Memory reclaim · Smart uninstaller · Junk clea
   <img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13.0%2B-333333?style=flat-square&logo=apple&logoColor=white">
   <img alt="Architecture" src="https://img.shields.io/badge/Arch-arm64%20%7C%20x86__64-D9541F?style=flat-square">
   <img alt="Tech Stack" src="https://img.shields.io/badge/SwiftUI%20%2B%20AppKit-Native-24292F?style=flat-square">
+  <a href="LICENSE">
+    <img alt="MIT License" src="https://img.shields.io/badge/License-MIT-8B5CF6?style=flat-square">
+  </a>
 </p>
 
 <p>
@@ -39,7 +42,7 @@ Live disk &amp; memory gauge · Memory reclaim · Smart uninstaller · Junk clea
   <img alt="Serein v0.2.0 Overview Preview" src="docs/assets/og-preview.png" width="100%">
 </p>
 
-**Serein** is a calm, native macOS menu bar utility built with SwiftUI and AppKit — zero Electron, zero telemetry. It brings together a **49 pt live disk &amp; memory gauge, memory reclaim, smart app uninstaller, safe junk cleaner**, and a **native `VisibleCC` menu bar icon hider** inside a single crisp popover that releases its view hierarchy and icon cache when closed.
+**Serein** is a **free, open-source (MIT)** native macOS menu bar utility built with SwiftUI and AppKit — zero Electron, zero telemetry. It brings together a **49 pt live disk &amp; memory gauge, memory reclaim, smart app uninstaller, safe junk cleaner**, and a **native `VisibleCC` menu bar icon hider** inside a single crisp popover that releases its view hierarchy and icon cache when closed.
 
 **What's new in v0.2.0**: Added **Menu Bar Hider** (writes native macOS `VisibleCC` preferences with one-click relaunch and termination guard), completed an **Apple HIG (2026)** refinement pass (material translucency, Increase Contrast / Reduce Transparency, VoiceOver semantics, `≥ 10 pt` badges, consistent continuous squircle corners, macOS 26+ soft scroll edges), and switched releases to **Developer ID Application** signing (Hardened Runtime + timestamp). [Download v0.2.0](https://github.com/bloodkilory/Serein/releases/latest) · [Official Website](https://bloodkilory.github.io/Serein/en/) · [中文文档](README.md)
 
@@ -98,7 +101,7 @@ Inside 49 pt of menu bar width, Serein draws a crisp AppKit gauge: the **left ri
 
 | Capability | Serein | Built-in macOS | Commercial Suites |
 | --- | --- | --- | --- |
-| Pricing &amp; Telemetry | **Free · Local-only · No telemetry** | Built into macOS | Typically paid subscriptions |
+| Pricing &amp; Telemetry | **Free &amp; MIT Open-Source · Local-only · No telemetry** | Built into macOS | Typically paid subscriptions |
 | Menu Bar Disk + Memory Gauge | 49 pt ring + 10-segment meter | Separate system apps | Usually standalone paid monitors |
 | Developer &amp; System Junk Cleaner | Streaming scan + allocated blocks + safe defaults | Basic storage hints | Often bundled with heavy agents |
 | Smart App Uninstaller | **Drop-in `.app` + shared-updater guard** | App bundle only | Commonly supported |
