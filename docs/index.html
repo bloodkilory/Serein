@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Serein — 轻量原生 macOS 菜单栏监控、内存清理、强力卸载、垃圾清理与状态栏隐藏工具</title>
+  <meta name="description" content="Serein 是一款采用 SwiftUI + AppKit 原生打造的轻量 macOS 菜单栏工具：49 pt 实时磁盘容量环与十格内存条、管理员授权清理内存、强力卸载（含残留归属识别）、安全垃圾清理、以及原生 VisibleCC 状态栏图标隐藏。兼容 Apple Silicon 与 Intel。">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#f4f2ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
+
+  <link rel="canonical" href="https://bloodkilory.github.io/Serein/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://bloodkilory.github.io/Serein/">
+  <link rel="alternate" hreflang="en" href="https://bloodkilory.github.io/Serein/en/">
+  <link rel="alternate" hreflang="x-default" href="https://bloodkilory.github.io/Serein/en/">
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Serein">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Serein — 轻量原生 macOS 菜单栏监控、清理、卸载与状态栏隐藏工具">
+  <meta property="og:description" content="原生 SwiftUI + AppKit 构建，兼容 macOS 13+（Apple Silicon &amp; Intel Universal）：实时磁盘与内存状态、清理内存、强力卸载、垃圾清理及原生菜单栏图标隐藏。">
+  <meta property="og:url" content="https://bloodkilory.github.io/Serein/">
+  <meta property="og:image" content="https://bloodkilory.github.io/Serein/assets/og-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Serein v0.2.0 macOS 菜单栏工具真机预览">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Serein — 轻量原生 macOS 菜单栏监控、清理、卸载与状态栏隐藏工具">
+  <meta name="twitter:description" content="SwiftUI + AppKit 原生构建，兼容 Apple Silicon 与 Intel，集成磁盘内存监控、内存回收、强力卸载、垃圾清理与原生状态栏隐藏。">
+  <meta name="twitter:image" content="https://bloodkilory.github.io/Serein/assets/og-preview.png">
+
+  <link rel="stylesheet" href="assets/site.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Serein",
+        "alternateName": "Serein for macOS",
+        "url": "https://bloodkilory.github.io/Serein/",
+        "downloadUrl": "https://github.com/bloodkilory/Serein/releases/download/v0.2.0/Serein-0.2.0-macOS-universal.dmg",
+        "softwareVersion": "0.2.0",
+        "fileSize": "8.4 MB",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "macOS 13.0 or later (Apple Silicon & Intel Universal)",
+        "image": "https://bloodkilory.github.io/Serein/assets/og-preview.png",
+        "description": "轻量原生 macOS 菜单栏工具：启动盘与内存实时监控、清理内存、强力卸载、垃圾清理与原生 VisibleCC 状态栏图标隐藏。",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "bloodkilory",
+          "url": "https://github.com/bloodkilory"
+        },
+        "featureList": [
+          "49 pt 紧凑启动盘容量环与十格物理内存占用条，自动适配浅深色外观与对比度",
+          "管理员授权调用系统 purge 清理内存，并汇总主进程与子进程树内存排行",
+          "支持拖入 .app 的强力卸载，精准归属缓存、偏好设置、容器、App Group 与启动项",
+          "后台流式垃圾清理，按实际磁盘分配块统计并默认仅勾选安全可重建「推荐」项",
+          "基于 macOS 原生 VisibleCC 偏好的状态栏图标隐藏，支持一键重启应用生效与退出守护",
+          "默认移到废纸篓、执行前二次复核、受保护目录安全跳过并提供未检查路径列表"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Serein 的垃圾清理与强力卸载会不会误删正在使用的文件？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "不会。Serein 默认将文件移到废纸篓以便随时撤销恢复；执行前会重新核对文件身份、修改时间、目录权限与进程占用，遇到共享更新器、符号链接越界或正在被锁定的浏览器/应用缓存会自动阻止并提示。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "状态栏隐藏的原理是什么？会破坏系统吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Serein 通过写入 macOS 原生 NSStatusItem VisibleCC 偏好键来隐藏非沙盒第三方菜单栏图标，无需注入进程或关闭 SIP；可随时恢复显示。对于容器受保护的沙盒应用，Serein 会直接引导至「系统设置 → 菜单栏」即时开关。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "首次打开提示无法验证开发者怎么办？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Serein v0.2.0 正式安装包已使用 Apple Developer ID Application 证书（Hardened Runtime + 时间戳）签名，但尚未经过 Apple 公证。如遇拦截，可在访达右键选择「打开」，或执行 xattr -dr com.apple.quarantine /Applications/Serein.app。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Serein 支持 Apple Silicon 和 Intel Mac 吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "支持。正式发布的 Serein-0.2.0-macOS-universal.dmg 包含 arm64 与 x86_64 双架构原生二进制，适用于 macOS 13.0 及以上的全部 Mac。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <img src="assets/icon.png" alt="Serein">
+        <span>Serein</span>
+        <span class="brand-ver squircle-badge">v0.2.0</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#menubar">菜单栏</a>
+        <a href="#showcase">界面预览</a>
+        <a href="#features">核心功能</a>
+        <a href="#compare">定位对照</a>
+        <a href="#faq">常见问题</a>
+        <a href="https://github.com/bloodkilory/Serein">GitHub</a>
+        <a class="lang-switch squircle-badge" href="en/" hreflang="en">English</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" style="border-top: none;">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow squircle-badge">
+            <span class="eyebrow-dot circle-dot"></span>
+            <span>原生 SwiftUI + AppKit · Developer ID 签名 · 免费下载</span>
+          </div>
+          <h1>安静、精准的 macOS 菜单栏工具<span class="dot">.</span></h1>
+          <p class="hero-desc">
+            在 49 pt 的菜单栏空间内实时掌握启动盘与内存压力，随时点开清理内存、强力卸载残留、扫描系统垃圾，并用 macOS 原生 <code>VisibleCC</code> 偏好彻底隐藏多余的第三方状态栏图标。零后台臃肿、无 Electron、遵循 Apple HIG 规范。
+          </p>
+          <div class="cta-row">
+            <a class="btn-primary squircle-button" href="https://github.com/bloodkilory/Serein/releases/download/v0.2.0/Serein-0.2.0-macOS-universal.dmg">
+              下载 macOS 通用版 (DMG)
+            </a>
+            <a class="btn-secondary squircle-button" href="https://github.com/bloodkilory/Serein">
+              查看 GitHub 仓库
+            </a>
+          </div>
+          <div class="spec-strip">
+            <span>macOS 13.0+</span>
+            <span>·</span>
+            <span>Apple Silicon &amp; Intel Universal</span>
+            <span>·</span>
+            <span>8.4 MB DMG</span>
+            <span>·</span>
+            <a href="https://github.com/bloodkilory/Serein/releases/tag/v0.2.0">Release 说明与 SHA-256</a>
+          </div>
+        </div>
+
+        <figure class="hero-stage" style="margin: 0;">
+          <a href="assets/overview-live.png" target="_blank" rel="noopener">
+            <img src="assets/overview-live.png" width="884" height="1008" alt="Serein v0.2.0 macOS 27.2.1 真机实拍 — 首页总览与四大功能入口">
+          </a>
+          <figcaption class="stage-caption">
+            <span>REAL MACOS 27.2.1 UI · SEREIN v0.2.0</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="menubar">
+      <div class="container">
+        <div class="section-kicker">Live Status Glyph</div>
+        <h2>49 pt 菜单栏实时仪表</h2>
+        <p class="section-lead">左侧圆环显示启动盘已用容量，右侧十格进度条显示物理内存占用，中央嵌入自绘矢量百分比数字。自动适配浅/深外观、高对比度与「减少动态效果」，空间吃紧时无需点开面板即可察觉。</p>
+        <div class="menubar-card squircle-panel">
+          <img src="assets/menubar-preview.png" alt="Serein 菜单栏浅深外观与蓝色、橙色、红色三档容量预览">
+        </div>
+      </div>
+    </section>
+
+    <section id="showcase">
+      <div class="container">
+        <div class="section-kicker">Interface Preview</div>
+        <h2>清晰直观的核心面板</h2>
+        <p class="section-lead">按 Apple HIG（2026 版）打磨的材质通透度、字阶与连续曲率圆角，支持深浅外观切换、增强对比度、减少透明度与辅助功能标签。</p>
+
+        <div class="showcase-grid">
+          <article class="showcase-card squircle-card">
+            <a class="showcase-shot" href="assets/memory.png" target="_blank" rel="noopener">
+              <img src="assets/memory.png" loading="lazy" alt="Serein 清理内存面板示例图">
+            </a>
+            <div class="showcase-meta">
+              <div class="showcase-tag">01 / MEMORY RECLAIM</div>
+              <h3>清理内存与进程树排行</h3>
+              <p>实时趋势曲线配合内存压力徽章，支持管理员授权低优先级调用 <code>purge</code>；按主进程与子进程树汇总占用，安全退出用户应用。</p>
+            </div>
+          </article>
+
+          <article class="showcase-card squircle-card">
+            <a class="showcase-shot" href="assets/junk.png" target="_blank" rel="noopener">
+              <img src="assets/junk.png" loading="lazy" alt="Serein 垃圾清理面板示例图">
+            </a>
+            <div class="showcase-meta">
+              <div class="showcase-tag">02 / JUNK CLEANER</div>
+              <h3>分类占比条与推荐安全项</h3>
+              <p>后台流式扫描浏览器/应用缓存、Xcode 构建产物与调试符号、模拟器设备、轮转日志与逐字节重复安装包，默认仅勾选安全可重建项。</p>
+            </div>
+          </article>
+
+          <article class="showcase-card squircle-card">
+            <a class="showcase-shot" href="assets/uninstall.png" target="_blank" rel="noopener">
+              <img src="assets/uninstall.png" loading="lazy" alt="Serein 强力卸载面板示例图">
+            </a>
+            <div class="showcase-meta">
+              <div class="showcase-tag">03 / SMART UNINSTALLER</div>
+              <h3>强力卸载与精准残留归属</h3>
+              <p>支持列表挑选或直接拖入 <code>.app</code>，自动识别偏好、容器、App Group、跨厂商子目录与启动项，跳过共享更新器避免误删。</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <div class="section-kicker">Features</div>
+        <h2>为日常维护做减法与精准把关</h2>
+        <p class="section-lead">不夸大可释放空间、不静默永久删除、不强行注入其他进程。</p>
+
+        <div class="features-grid">
+          <article class="feature-card squircle-card">
+            <div class="feature-index">01 / ALLOCATED BYTES</div>
+            <h3>按实际磁盘分配块统计</h3>
+            <p>避免稀疏文件虚报可释放空间；同时汇总实际占用的物理内存与子进程树，读数与系统「活动监视器」保持同一口径。</p>
+          </article>
+
+          <article class="feature-card squircle-card">
+            <div class="feature-index">02 / NATIVE MENU BAR HIDER</div>
+            <h3>原生 VisibleCC 状态栏隐藏</h3>
+            <p>无需权限即可从偏好发现第三方图标（授辅助功能可补扫折叠区），写入原生偏好彻底隐藏，支持一键重启生效并守护防重置。</p>
+          </article>
+
+          <article class="feature-card squircle-card">
+            <div class="feature-index">03 / TRASH FIRST</div>
+            <h3>默认废纸篓 + 执行前复核</h3>
+            <p>垃圾清理与强力卸载默认移到废纸篓，随时可撤销恢复；执行前重新核对文件身份、权限与进程占用，防止误删活跃文件。</p>
+          </article>
+
+          <article class="feature-card squircle-card">
+            <div class="feature-index">04 / PROTECTED PATHS</div>
+            <h3>受保护路径安全跳过</h3>
+            <p>未授予完全磁盘访问权限时不会报错中断，而是在页脚提供「未检查」路径列表与一键拷贝，配合置顶拖入引导浮窗按需授权。</p>
+          </article>
+
+          <article class="feature-card squircle-card">
+            <div class="feature-index">05 / APPLE HIG 2026</div>
+            <h3>原生通透材质与无障碍</h3>
+            <p>尊重「减少动态效果」「减少透明度」「增强对比度」，统一连续曲率圆角、≥10 pt 徽章字号、键盘快捷键及 VoiceOver 标签。</p>
+          </article>
+
+          <article class="feature-card squircle-card">
+            <div class="feature-index">06 / LIGHTWEIGHT</div>
+            <h3>收起即释放的轻量常驻</h3>
+            <p>弹窗关闭后自动释放视图控制器与图标缓存并回收内存，日常每 2 秒低开销采样，静止态安静不打扰。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="compare">
+      <div class="container">
+        <div class="section-kicker">Comparison</div>
+        <h2>与系统工具及常见商业方案的定位对照</h2>
+        <p class="section-lead">把高频的监控、清理、卸载与图标收纳整合进一个干净的原生菜单栏弹窗，减少多工具常驻。</p>
+
+        <div class="table-wrap squircle-card">
+          <table>
+            <thead>
+              <tr>
+                <th>核心能力</th>
+                <th>Serein</th>
+                <th>macOS 系统自带</th>
+                <th>常见商业清理 / 收纳工具</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>费用与隐私</td>
+                <td class="col-serein"><strong>免费 · 无遥测 · 本地运行</strong></td>
+                <td>系统内置</td>
+                <td>通常按年订阅或分模块买断</td>
+              </tr>
+              <tr>
+                <td>菜单栏磁盘 + 内存实时状态</td>
+                <td class="col-serein">49 pt 紧凑圆环 + 十格内存条</td>
+                <td>需打开活动监视器与储存空间</td>
+                <td>多数独立收费监控应用</td>
+              </tr>
+              <tr>
+                <td>开发者与缓存垃圾清理</td>
+                <td class="col-serein">流式扫描 + 实际块统计 + 安全推荐</td>
+                <td>仅基础大文件/废纸篓提示</td>
+                <td>功能丰富但常伴随重型后台服务</td>
+              </tr>
+              <tr>
+                <td>强力卸载与残留归属</td>
+                <td class="col-serein"><strong>拖入 .app 自动关联并跳过共享组件</strong></td>
+                <td>仅删除应用本体</td>
+                <td>多数支持</td>
+              </tr>
+              <tr>
+                <td>原生状态栏图标隐藏</td>
+                <td class="col-serein"><strong>原生 VisibleCC 写入 + 退出守护</strong></td>
+                <td>仅系统设置逐个开关（部分应用）</td>
+                <td>需单独购买菜单栏管理工具</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="code-box squircle-card">
+          <div># 校验安装包 SHA-256（v0.2.0 Universal DMG）</div>
+          <code>shasum -a 256 ~/Downloads/Serein-0.2.0-macOS-universal.dmg</code><br>
+          <span class="code-muted">SHA-256: 91e87923cad25f2691fbc144a91875a662ac5a2904c361a627aa930c56592e8c</span><br><br>
+          <div># 若尚未公证被系统拦截，可移除隔离属性</div>
+          <code>xattr -dr com.apple.quarantine /Applications/Serein.app</code>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="container">
+        <div class="section-kicker">FAQ</div>
+        <h2>常见问题</h2>
+        <div class="faq-list">
+          <details class="faq-item squircle-card" open>
+            <summary>首次打开提示无法验证开发者怎么办？</summary>
+            <p>Serein <code>v0.2.0</code> 已使用 <code>Developer ID Application</code> 证书（Hardened Runtime + 时间戳）签名，但目前尚未经过 Apple 公证。如首次打开被拦截，请在「访达」中右键选择「打开」，或在终端运行 <code>xattr -dr com.apple.quarantine /Applications/Serein.app</code>。</p>
+          </details>
+          <details class="faq-item squircle-card">
+            <summary>「状态栏隐藏」会破坏应用或系统吗？</summary>
+            <p>不会。该功能只写入目标非沙盒应用自身的 <code>NSStatusItem VisibleCC</code> 偏好键，不注入进程、不修改系统文件、无需关闭 SIP，随时可一键恢复显示；沙盒应用会引导至「系统设置 → 菜单栏」管理。</p>
+          </details>
+          <details class="faq-item squircle-card">
+            <summary>垃圾清理和强力卸载是否支持恢复？</summary>
+            <p>支持。两者默认均将文件「移到废纸篓」，可直接放回原处；只有在你主动开启「直接删除」开关（或删除 Xcode 模拟器设备）时才会执行不可恢复删除，并需通过「按住确认」二次防误触。</p>
+          </details>
+          <details class="faq-item squircle-card">
+            <summary>支持 Apple Silicon（M1–M4）和 Intel Mac 吗？</summary>
+            <p>支持。<code>Serein-0.2.0-macOS-universal.dmg</code> 包含 <code>arm64</code> 与 <code>x86_64</code> 双架构原生二进制，兼容 macOS 13.0 及以上系统。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Serein · Built natively with SwiftUI &amp; AppKit</span>
+      <span>
+        <a href="https://github.com/bloodkilory/Serein">GitHub</a> ·
+        <a href="https://github.com/bloodkilory/Serein/releases/latest">Releases</a> ·
+        <a href="https://github.com/bloodkilory/Serein/issues">Issues</a> ·
+        <a href="en/" hreflang="en">English</a>
+      </span>
+    </div>
+  </footer>
+</body>
+</html>

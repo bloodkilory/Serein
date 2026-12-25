@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Serein — Lightweight Native macOS Menu Bar Monitor, Cleaner, Uninstaller &amp; Icon Hider</title>
+  <meta name="description" content="Serein is a lightweight native SwiftUI + AppKit macOS menu bar utility combining real-time disk and memory monitoring, memory reclaim, smart app uninstalling, safe junk cleaning, and native VisibleCC menu bar icon hiding for Apple Silicon and Intel.">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#f4f2ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
+
+  <link rel="canonical" href="https://bloodkilory.github.io/Serein/en/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://bloodkilory.github.io/Serein/">
+  <link rel="alternate" hreflang="en" href="https://bloodkilory.github.io/Serein/en/">
+  <link rel="alternate" hreflang="x-default" href="https://bloodkilory.github.io/Serein/en/">
+  <link rel="icon" type="image/png" href="../assets/icon.png">
+  <link rel="apple-touch-icon" href="../assets/icon.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Serein">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:title" content="Serein — Native macOS Menu Bar Monitor, Cleaner, Uninstaller &amp; Icon Hider">
+  <meta property="og:description" content="Lightweight native SwiftUI + AppKit utility for macOS 13+ (Apple Silicon &amp; Intel Universal): disk &amp; memory gauge, memory reclaim, smart app uninstaller, junk cleaner, and native menu bar icon hider.">
+  <meta property="og:url" content="https://bloodkilory.github.io/Serein/en/">
+  <meta property="og:image" content="https://bloodkilory.github.io/Serein/assets/og-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Serein v0.2.0 native macOS menu bar utility preview">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Serein — Native macOS Menu Bar Monitor, Cleaner, Uninstaller &amp; Icon Hider">
+  <meta name="twitter:description" content="Compact native SwiftUI + AppKit menu bar tool for Apple Silicon and Intel Macs. Monitor, reclaim memory, uninstall cleanly, clear junk, and hide menu bar icons natively.">
+  <meta name="twitter:image" content="https://bloodkilory.github.io/Serein/assets/og-preview.png">
+
+  <link rel="stylesheet" href="../assets/site.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Serein",
+        "alternateName": "Serein for macOS",
+        "url": "https://bloodkilory.github.io/Serein/en/",
+        "downloadUrl": "https://github.com/bloodkilory/Serein/releases/download/v0.2.0/Serein-0.2.0-macOS-universal.dmg",
+        "softwareVersion": "0.2.0",
+        "fileSize": "8.4 MB",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "macOS 13.0 or later (Apple Silicon & Intel Universal)",
+        "image": "https://bloodkilory.github.io/Serein/assets/og-preview.png",
+        "description": "Lightweight native macOS menu bar utility for real-time disk and memory monitoring, memory reclaim, smart app uninstalling, junk cleaning, and native VisibleCC menu bar icon hiding.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "bloodkilory",
+          "url": "https://github.com/bloodkilory"
+        },
+        "featureList": [
+          "49 pt menu bar disk ring and 10-segment memory gauge with light/dark and contrast adaptation",
+          "Authorized purge memory reclaim and process-tree memory footprint ranking",
+          "Drag-and-drop smart uninstaller with precise residue matching across caches, containers, App Groups, and launch items",
+          "Streaming background junk cleaner using actual allocated disk blocks and safe recommended defaults",
+          "Native VisibleCC menu bar icon hider with one-click relaunch and termination guard",
+          "Move-to-Trash by default, pre-delete re-verification, and safe skipping of protected directories"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can Serein accidentally delete active or important files?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "By default, both Junk Cleanup and Smart Uninstaller move items to the Trash so everything is reversible. Before removing anything, Serein re-verifies file identity, modification time, permissions, and active process locks, while skipping shared updaters and symlink escapes."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does Menu Bar Hider work? Is it safe?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Serein writes the native macOS NSStatusItem VisibleCC preference key for non-sandboxed third-party apps without process injection or disabling SIP. Changes are fully reversible, and sandboxed apps link straight to System Settings."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if macOS warns about the developer on first launch?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Serein v0.2.0 is signed with an Apple Developer ID Application certificate (Hardened Runtime + timestamp) but is not yet Apple-notarized. Right-click the app in Finder and choose Open, or run xattr -dr com.apple.quarantine /Applications/Serein.app."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does Serein support both Apple Silicon and Intel Macs?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Serein-0.2.0-macOS-universal.dmg ships native arm64 and x86_64 binaries supporting macOS 13.0 or later."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <img src="../assets/icon.png" alt="Serein">
+        <span>Serein</span>
+        <span class="brand-ver squircle-badge">v0.2.0</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#menubar">Menu Bar</a>
+        <a href="#showcase">Preview</a>
+        <a href="#features">Features</a>
+        <a href="#compare">Comparison</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/bloodkilory/Serein">GitHub</a>
+        <a class="lang-switch squircle-badge" href="../" hreflang="zh-Hans">中文</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" style="border-top: none;">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow squircle-badge">
+            <span class="eyebrow-dot circle-dot"></span>
+            <span>Native SwiftUI + AppKit · Developer ID Signed · Free</span>
+          </div>
+          <h1>A calm, native macOS menu bar utility<span class="dot">.</span></h1>
+          <p class="hero-desc">
+            Track startup disk and memory pressure inside a compact 49 pt menu bar glyph. Open one crisp popover to reclaim memory, uninstall apps with residue matching, clean developer &amp; system junk, and natively hide third-party menu bar icons via macOS <code>VisibleCC</code> preferences. No Electron, no bloat.
+          </p>
+          <div class="cta-row">
+            <a class="btn-primary squircle-button" href="https://github.com/bloodkilory/Serein/releases/download/v0.2.0/Serein-0.2.0-macOS-universal.dmg">
+              Download macOS Universal (DMG)
+            </a>
+            <a class="btn-secondary squircle-button" href="https://github.com/bloodkilory/Serein">
+              View on GitHub
+            </a>
+          </div>
+          <div class="spec-strip">
+            <span>macOS 13.0+</span>
+            <span>·</span>
+            <span>Apple Silicon &amp; Intel Universal</span>
+            <span>·</span>
+            <span>8.4 MB DMG</span>
+            <span>·</span>
+            <a href="https://github.com/bloodkilory/Serein/releases/tag/v0.2.0">Release Notes &amp; SHA-256</a>
+          </div>
+        </div>
+
+        <figure class="hero-stage" style="margin: 0;">
+          <a href="../assets/overview-live.png" target="_blank" rel="noopener">
+            <img src="../assets/overview-live.png" width="884" height="1008" alt="Serein v0.2.0 live screenshot captured on macOS 27.2.1">
+          </a>
+          <figcaption class="stage-caption">
+            <span>REAL MACOS 27.2.1 UI · SEREIN v0.2.0</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="menubar">
+      <div class="container">
+        <div class="section-kicker">Live Status Glyph</div>
+        <h2>49 pt live disk &amp; memory gauge</h2>
+        <p class="section-lead">The left ring shows startup disk usage; the right 10-segment bar tracks physical memory usage with crisp vector numerals. Automatically adapts to light/dark mode, increased contrast, and Reduce Motion — shifting blue, orange, and red as storage tightens.</p>
+        <div class="menubar-card squircle-panel">
+          <img src="../assets/menubar-preview.png" alt="Serein menu bar status glyph in light and dark appearance across three disk thresholds">
+        </div>
+      </div>
+    </section>
+
+    <section id="showcase">
+      <div class="container">
+        <div class="section-kicker">Interface Preview</div>
+        <h2>Focused panels built to Apple HIG (2026)</h2>
+        <p class="section-lead">Tuned material translucency, continuous squircle geometry, crisp contrast, Reduce Transparency support, and clear accessibility semantics (screenshots shown with sample data; interface currently in Simplified Chinese).</p>
+
+        <div class="showcase-grid">
+          <article class="showcase-card squircle-card">
+            <a class="showcase-shot" href="../assets/memory.png" target="_blank" rel="noopener">
+              <img src="../assets/memory.png" loading="lazy" alt="Serein memory reclaim panel preview">
+            </a>
+            <div class="showcase-meta">
+              <div class="showcase-tag">01 / MEMORY RECLAIM</div>
+              <h3>Memory Reclaim &amp; Process Tree</h3>
+              <p>Live sparkline and pressure badge, authorized low-priority <code>purge</code>, and process-tree memory ranking to gracefully quit heavy user apps.</p>
+            </div>
+          </article>
+
+          <article class="showcase-card squircle-card">
+            <a class="showcase-shot" href="../assets/junk.png" target="_blank" rel="noopener">
+              <img src="../assets/junk.png" loading="lazy" alt="Serein junk cleaner panel preview">
+            </a>
+            <div class="showcase-meta">
+              <div class="showcase-tag">02 / JUNK CLEANER</div>
+              <h3>Breakdown Bar &amp; Safe Defaults</h3>
+              <p>Streaming background scan covering browser/app caches, Xcode intermediates, device symbols, simulators, logs, and byte-verified duplicate installers.</p>
+            </div>
+          </article>
+
+          <article class="showcase-card squircle-card">
+            <a class="showcase-shot" href="../assets/uninstall.png" target="_blank" rel="noopener">
+              <img src="../assets/uninstall.png" loading="lazy" alt="Serein smart app uninstaller preview">
+            </a>
+            <div class="showcase-meta">
+              <div class="showcase-tag">03 / SMART UNINSTALLER</div>
+              <h3>Smart App Uninstall &amp; Residue</h3>
+              <p>Browse or drop any <code>.app</code> to inspect caches, preferences, containers, App Groups, and launch items while skipping shared updaters.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <div class="section-kicker">Features</div>
+        <h2>Accurate reporting, safe cleanup, minimal footprint</h2>
+        <p class="section-lead">No inflated reclaim numbers, no silent permanent deletes, and no intrusive background daemons.</p>
+
+        <div class="features-grid">
+          <article class="feature-card squircle-card">
+            <div class="feature-index">01 / ALLOCATED BYTES</div>
+            <h3>True Disk Block Accounting</h3>
+            <p>Measures allocated disk blocks rather than logical size so sparse files never inflate reclaimable totals. Memory matches Activity Monitor units.</p>
+          </article>
+
+          <article class="feature-card squircle-card">
+            <div class="feature-index">02 / NATIVE MENU BAR HIDER</div>
+            <h3>VisibleCC Menu Bar Icon Hider</h3>
+            <p>Discovers non-sandboxed third-party items from preferences (with optional Accessibility overflow scan), writes native <code>VisibleCC</code> flags, and guards against resets on quit.</p>
+          </article>
+
+          <article class="feature-card squircle-card">
+            <div class="feature-index">03 / TRASH FIRST</div>
+            <h3>Move to Trash &amp; Pre-Flight Checks</h3>
+            <p>Moves files to Trash by default so everything is reversible. Re-verifies file identity, modification dates, permissions, and active locks before acting.</p>
+          </article>
+
+          <article class="feature-card squircle-card">
+            <div class="feature-index">04 / PROTECTED PATHS</div>
+            <h3>Transparent Permission Handling</h3>
+            <p>Protected folders are safely skipped instead of aborting scans, with a copyable unchecked-paths tray and a floating drag-in Full Disk Access guide.</p>
+          </article>
+
+          <article class="feature-card squircle-card">
+            <div class="feature-index">05 / APPLE HIG 2026</div>
+            <h3>Native Vibrancy &amp; Accessibility</h3>
+            <p>Respects Reduce Motion, Reduce Transparency, and Increase Contrast, with continuous squircle geometry, ≥10 pt badges, keyboard shortcuts, and VoiceOver labels.</p>
+          </article>
+
+          <article class="feature-card squircle-card">
+            <div class="feature-index">06 / LIGHTWEIGHT</div>
+            <h3>Releases Memory When Closed</h3>
+            <p>Tears down its hosting view controller and icon cache after closing the popover, sampling quietly every 2 seconds in the background.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="compare">
+      <div class="container">
+        <div class="section-kicker">Comparison</div>
+        <h2>How Serein compares to built-in &amp; commercial tools</h2>
+        <p class="section-lead">Four everyday macOS maintenance tools inside one quiet native menu bar popover.</p>
+
+        <div class="table-wrap squircle-card">
+          <table>
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th>Serein</th>
+                <th>Built-in macOS</th>
+                <th>Commercial Suites</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Pricing &amp; Telemetry</td>
+                <td class="col-serein"><strong>Free · Local-only · No telemetry</strong></td>
+                <td>Built into macOS</td>
+                <td>Typically paid subscriptions</td>
+              </tr>
+              <tr>
+                <td>Menu Bar Disk + Memory Gauge</td>
+                <td class="col-serein">49 pt ring + 10-segment memory bar</td>
+                <td>Requires opening separate apps</td>
+                <td>Usually sold as standalone monitors</td>
+              </tr>
+              <tr>
+                <td>Developer &amp; System Junk Cleaner</td>
+                <td class="col-serein">Streaming scan + allocated blocks + safe defaults</td>
+                <td>Basic large-file suggestions</td>
+                <td>Often bundled with heavy agents</td>
+              </tr>
+              <tr>
+                <td>Smart App Uninstaller</td>
+                <td class="col-serein"><strong>Drop-in .app + shared-updater guard</strong></td>
+                <td>App bundle only</td>
+                <td>Commonly supported</td>
+              </tr>
+              <tr>
+                <td>Native Menu Bar Icon Hider</td>
+                <td class="col-serein"><strong>Native VisibleCC + termination guard</strong></td>
+                <td>Limited per-app toggles</td>
+                <td>Separate menu bar manager app</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="code-box squircle-card">
+          <div># Verify the Universal DMG SHA-256 checksum (v0.2.0)</div>
+          <code>shasum -a 256 ~/Downloads/Serein-0.2.0-macOS-universal.dmg</code><br>
+          <span class="code-muted">SHA-256: 91e87923cad25f2691fbc144a91875a662ac5a2904c361a627aa930c56592e8c</span><br><br>
+          <div># If Gatekeeper blocks first launch (not yet notarized)</div>
+          <code>xattr -dr com.apple.quarantine /Applications/Serein.app</code>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="container">
+        <div class="section-kicker">FAQ</div>
+        <h2>Frequently asked questions</h2>
+        <div class="faq-list">
+          <details class="faq-item squircle-card" open>
+            <summary>Why does macOS ask to confirm on first launch?</summary>
+            <p>Serein <code>v0.2.0</code> is signed with an Apple <code>Developer ID Application</code> certificate (Hardened Runtime + timestamp) but is not yet Apple-notarized. Right-click Serein.app in Finder and choose <strong>Open</strong>, or run <code>xattr -dr com.apple.quarantine /Applications/Serein.app</code>.</p>
+          </details>
+          <details class="faq-item squircle-card">
+            <summary>Is the native Menu Bar Hider reversible and safe?</summary>
+            <p>Yes. It only writes the target non-sandboxed app's <code>NSStatusItem VisibleCC</code> preference key — no code injection, no SIP changes, and one-click restore at any time. Sandboxed apps link directly to System Settings.</p>
+          </details>
+          <details class="faq-item squircle-card">
+            <summary>Can I undo Junk Cleanup or Smart Uninstaller actions?</summary>
+            <p>Yes. Both default to moving items to Trash. Permanent deletion only runs when you explicitly toggle Direct Delete (or delete Xcode Simulator runtimes), protected by a press-and-hold confirmation button.</p>
+          </details>
+          <details class="faq-item squircle-card">
+            <summary>Does Serein support Apple Silicon (M1–M4) and Intel Macs?</summary>
+            <p>Yes. <code>Serein-0.2.0-macOS-universal.dmg</code> ships native <code>arm64</code> and <code>x86_64</code> binaries for macOS 13.0 and later.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Serein · Built natively with SwiftUI &amp; AppKit</span>
+      <span>
+        <a href="https://github.com/bloodkilory/Serein">GitHub</a> ·
+        <a href="https://github.com/bloodkilory/Serein/releases/latest">Releases</a> ·
+        <a href="https://github.com/bloodkilory/Serein/issues">Issues</a> ·
+        <a href="../" hreflang="zh-Hans">中文</a>
+      </span>
+    </div>
+  </footer>
+</body>
+</html>

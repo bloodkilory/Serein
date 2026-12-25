@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bloodkilory.github.io/Serein/sitemap.xml
