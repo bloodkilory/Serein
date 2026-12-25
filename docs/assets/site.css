@@ -368,6 +368,7 @@ h1 .dot {
 section {
   padding: 54px 0;
   border-top: 1px solid var(--border-subtle);
+  scroll-margin-top: 74px;
 }
 
 .section-kicker {
