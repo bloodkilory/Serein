@@ -152,3 +152,7 @@ shasum -a 256 ~/Downloads/Serein-0.2.0-macOS-universal.dmg
 - `Resources/`：应用图标资源（`AppIcon.icon` 分层图标与 `AppIcon.icns`）
 - `scripts/`：检查、构建与图标生成脚本（`generate_icon.swift`）
 - `docs/`：双语官方主页（GitHub Pages）、设计记录、审查报告、推广物料及视觉素材（`docs/assets/`）
+
+## 更新动态
+
+新版本动态与演示短片：[Bluesky](https://bsky.app/profile/miravalebuilds.bsky.social) · [YouTube](https://www.youtube.com/@miravalebuilds)

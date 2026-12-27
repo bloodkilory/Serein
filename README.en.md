@@ -150,3 +150,7 @@ Optional permissions in **System Settings → Privacy &amp; Security**: **Full D
 - `Resources/`: Layered `AppIcon.icon` and `AppIcon.icns`
 - `scripts/`: Check, build, and icon generation scripts
 - `docs/`: Bilingual GitHub Pages site, design docs, audit report, launch kit, and assets
+
+## Follow Updates
+
+Release notes, demos, and dev clips: [Bluesky](https://bsky.app/profile/miravalebuilds.bsky.social) · [YouTube](https://www.youtube.com/@miravalebuilds)
