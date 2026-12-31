@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Serein — Lightweight Native macOS Menu Bar Monitor, Cleaner, Uninstaller &amp; Icon Hider</title>
-  <meta name="description" content="Serein is a lightweight native SwiftUI + AppKit macOS menu bar utility combining real-time disk and memory monitoring, memory reclaim, smart app uninstalling, safe junk cleaning, and native VisibleCC menu bar icon hiding for Apple Silicon and Intel.">
+  <meta name="description" content="Serein is a free, MIT-licensed native SwiftUI + AppKit macOS menu bar utility with English &amp; Simplified Chinese UI and Apple notarization: live disk &amp; memory gauge, memory reclaim, smart app uninstaller, safe junk cleaner, and native VisibleCC menu bar icon hider.">
   <meta name="robots" content="index,follow">
   <meta name="google-site-verification" content="henlv9jiIny6wpVTFhJEP964qOBI176NJPRI8Uti5VU">
   <meta name="theme-color" content="#f4f2ee" media="(prefers-color-scheme: light)">
@@ -22,17 +22,17 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
   <meta property="og:title" content="Serein — Native macOS Menu Bar Monitor, Cleaner, Uninstaller &amp; Icon Hider">
-  <meta property="og:description" content="Lightweight native SwiftUI + AppKit utility for macOS 13+ (Apple Silicon &amp; Intel Universal): disk &amp; memory gauge, memory reclaim, smart app uninstaller, junk cleaner, and native menu bar icon hider.">
+  <meta property="og:description" content="Lightweight native SwiftUI + AppKit utility for macOS 13+ (Apple Silicon &amp; Intel Universal, bilingual English / Chinese, Apple notarized): disk &amp; memory gauge, memory reclaim, smart app uninstaller, junk cleaner, and native menu bar icon hider.">
   <meta property="og:url" content="https://bloodkilory.github.io/Serein/en/">
-  <meta property="og:image" content="https://bloodkilory.github.io/Serein/assets/og-preview.png">
+  <meta property="og:image" content="https://bloodkilory.github.io/Serein/assets/og-preview-en.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Serein v0.2.0 native macOS menu bar utility preview">
+  <meta property="og:image:alt" content="Serein v0.3.0 native macOS menu bar utility preview in English">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Serein — Native macOS Menu Bar Monitor, Cleaner, Uninstaller &amp; Icon Hider">
-  <meta name="twitter:description" content="Compact native SwiftUI + AppKit menu bar tool for Apple Silicon and Intel Macs. Monitor, reclaim memory, uninstall cleanly, clear junk, and hide menu bar icons natively.">
-  <meta name="twitter:image" content="https://bloodkilory.github.io/Serein/assets/og-preview.png">
+  <meta name="twitter:description" content="Compact native SwiftUI + AppKit menu bar tool for Apple Silicon and Intel Macs. English &amp; Chinese UI, Apple notarized, MIT open-source.">
+  <meta name="twitter:image" content="https://bloodkilory.github.io/Serein/assets/og-preview-en.png">
 
   <link rel="stylesheet" href="../assets/site.css">
 
@@ -45,14 +45,15 @@
         "name": "Serein",
         "alternateName": "Serein for macOS",
         "url": "https://bloodkilory.github.io/Serein/en/",
-        "downloadUrl": "https://github.com/bloodkilory/Serein/releases/download/v0.2.0/Serein-0.2.0-macOS-universal.dmg",
-        "softwareVersion": "0.2.0",
-        "fileSize": "8.4 MB",
+        "downloadUrl": "https://github.com/bloodkilory/Serein/releases/download/v0.3.0/Serein-0.3.0-macOS-universal.dmg",
+        "softwareVersion": "0.3.0",
+        "fileSize": "7.9 MB",
+        "inLanguage": ["en", "zh-Hans"],
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "macOS 13.0 or later (Apple Silicon & Intel Universal)",
         "license": "https://opensource.org/licenses/MIT",
-        "image": "https://bloodkilory.github.io/Serein/assets/og-preview.png",
-        "description": "Lightweight native macOS menu bar utility for real-time disk and memory monitoring, memory reclaim, smart app uninstalling, junk cleaning, and native VisibleCC menu bar icon hiding.",
+        "image": "https://bloodkilory.github.io/Serein/assets/og-preview-en.png",
+        "description": "Lightweight native macOS menu bar utility with English and Simplified Chinese localization and Apple notarization for real-time disk and memory monitoring, memory reclaim, smart app uninstalling, junk cleaning, and native VisibleCC menu bar icon hiding.",
         "offers": {
           "@type": "Offer",
           "price": "0",
@@ -65,11 +66,11 @@
         },
         "featureList": [
           "49 pt menu bar disk ring and 10-segment memory gauge with light/dark and contrast adaptation",
+          "Native English and Simplified Chinese localization following macOS system and per-app language preferences",
           "Authorized purge memory reclaim and process-tree memory footprint ranking",
           "Drag-and-drop smart uninstaller with precise residue matching across caches, containers, App Groups, and launch items",
           "Streaming background junk cleaner using actual allocated disk blocks and safe recommended defaults",
-          "Native VisibleCC menu bar icon hider with one-click relaunch and termination guard",
-          "Move-to-Trash by default, pre-delete re-verification, and safe skipping of protected directories"
+          "Native VisibleCC menu bar icon hider with one-click relaunch and termination guard"
         ]
       },
       {
@@ -77,10 +78,26 @@
         "mainEntity": [
           {
             "@type": "Question",
+            "name": "Does Serein support English and Simplified Chinese?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Serein v0.3.0 ships native en.lproj and zh-Hans.lproj bundles. It automatically uses Simplified Chinese on Simplified Chinese Macs and defaults to English on all other locales, and respects per-app language overrides in System Settings → General → Language & Region."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is Serein signed and notarized by Apple?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Both Serein.app and the Serein-0.3.0-macOS-universal.dmg installer are signed with an Apple Developer ID Application certificate, notarized by Apple, and stapled, so Gatekeeper opens the app cleanly with no workarounds."
+            }
+          },
+          {
+            "@type": "Question",
             "name": "Can Serein accidentally delete active or important files?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "By default, both Junk Cleanup and Smart Uninstaller move items to the Trash so everything is reversible. Before removing anything, Serein re-verifies file identity, modification time, permissions, and active process locks, while skipping shared updaters and symlink escapes."
+              "text": "By default, both Junk Cleaner and Smart Uninstaller move items to the Trash so everything is reversible. Before removing anything, Serein re-verifies file identity, modification time, permissions, and active process locks, while skipping shared updaters and symlink escapes."
             }
           },
           {
@@ -93,18 +110,10 @@
           },
           {
             "@type": "Question",
-            "name": "What if macOS warns about the developer on first launch?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Serein v0.2.0 is signed with an Apple Developer ID Application certificate (Hardened Runtime + timestamp) but is not yet Apple-notarized. Right-click the app in Finder and choose Open, or run xattr -dr com.apple.quarantine /Applications/Serein.app."
-            }
-          },
-          {
-            "@type": "Question",
             "name": "Does Serein support both Apple Silicon and Intel Macs?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Serein-0.2.0-macOS-universal.dmg ships native arm64 and x86_64 binaries supporting macOS 13.0 or later."
+              "text": "Yes. Serein-0.3.0-macOS-universal.dmg ships native arm64 and x86_64 binaries supporting macOS 13.0 or later."
             }
           }
         ]
@@ -119,7 +128,7 @@
       <a class="brand" href="./">
         <img src="../assets/icon.png" alt="Serein">
         <span>Serein</span>
-        <span class="brand-ver squircle-badge">v0.2.0</span>
+        <span class="brand-ver squircle-badge">v0.3.0</span>
       </a>
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="#menubar">Menu Bar</a>
@@ -139,14 +148,14 @@
         <div>
           <div class="eyebrow squircle-badge">
             <span class="eyebrow-dot circle-dot"></span>
-            <span>MIT Open-Source · SwiftUI + AppKit · Developer ID Signed</span>
+            <span>MIT Open-Source · English &amp; 中文 · Apple Notarized</span>
           </div>
           <h1>A calm, native macOS menu bar utility<span class="dot">.</span></h1>
           <p class="hero-desc">
-            Track startup disk and memory pressure inside a compact 49 pt menu bar glyph. Open one crisp popover to reclaim memory, uninstall apps with residue matching, clean developer &amp; system junk, and natively hide third-party menu bar icons via macOS <code>VisibleCC</code> preferences. No Electron, no bloat.
+            Track startup disk and memory pressure inside a compact 49 pt menu bar glyph. Open one crisp popover to reclaim memory, uninstall apps with residue matching, clean developer &amp; system junk, and natively hide third-party menu bar icons via macOS <code>VisibleCC</code> preferences. Native English &amp; Chinese UI, zero Electron, Apple notarized.
           </p>
           <div class="cta-row">
-            <a class="btn-primary squircle-button" href="https://github.com/bloodkilory/Serein/releases/download/v0.2.0/Serein-0.2.0-macOS-universal.dmg">
+            <a class="btn-primary squircle-button" href="https://github.com/bloodkilory/Serein/releases/download/v0.3.0/Serein-0.3.0-macOS-universal.dmg">
               Download macOS Universal (DMG)
             </a>
             <a class="btn-secondary squircle-button" href="https://github.com/bloodkilory/Serein">
@@ -158,18 +167,18 @@
             <span>·</span>
             <span>Apple Silicon &amp; Intel Universal</span>
             <span>·</span>
-            <span>8.4 MB DMG</span>
+            <span>7.9 MB DMG</span>
             <span>·</span>
-            <a href="https://github.com/bloodkilory/Serein/releases/tag/v0.2.0">Release Notes &amp; SHA-256</a>
+            <a href="https://github.com/bloodkilory/Serein/releases/tag/v0.3.0">Release Notes &amp; SHA-256</a>
           </div>
         </div>
 
         <figure class="hero-stage" style="margin: 0;">
-          <a href="../assets/overview-live.png" target="_blank" rel="noopener">
-            <img src="../assets/overview-live.png" width="884" height="1008" alt="Serein v0.2.0 live screenshot captured on macOS 27.2.1">
+          <a href="../assets/overview-live-en.png" target="_blank" rel="noopener">
+            <img src="../assets/overview-live-en.png" width="884" height="1008" alt="Serein v0.3.0 live English popover screenshot on macOS">
           </a>
           <figcaption class="stage-caption">
-            <span>REAL MACOS 27.2.1 UI · SEREIN v0.2.0</span>
+            <span>REAL MACOS UI · SEREIN v0.3.0 (ENGLISH)</span>
           </figcaption>
         </figure>
       </div>
@@ -181,7 +190,7 @@
         <h2>49 pt live disk &amp; memory gauge</h2>
         <p class="section-lead">The left ring shows startup disk usage; the right 10-segment bar tracks physical memory usage with crisp vector numerals. Automatically adapts to light/dark mode, increased contrast, and Reduce Motion — shifting blue, orange, and red as storage tightens.</p>
         <div class="menubar-card squircle-panel">
-          <img src="../assets/menubar-preview.png" alt="Serein menu bar status glyph in light and dark appearance across three disk thresholds">
+          <img src="../assets/menubar-preview-en.png" alt="Serein menu bar status glyph in light and dark appearance across three disk thresholds">
         </div>
       </div>
     </section>
@@ -190,12 +199,12 @@
       <div class="container">
         <div class="section-kicker">Interface Preview</div>
         <h2>Focused panels built to Apple HIG (2026)</h2>
-        <p class="section-lead">Tuned material translucency, continuous squircle geometry, crisp contrast, Reduce Transparency support, and clear accessibility semantics (screenshots shown with sample data; interface currently in Simplified Chinese).</p>
+        <p class="section-lead">Tuned material translucency, continuous squircle geometry, crisp contrast, Reduce Transparency support, native English &amp; Simplified Chinese localization, and clear accessibility semantics (panels below shown with sample data).</p>
 
         <div class="showcase-grid">
           <article class="showcase-card squircle-card">
-            <a class="showcase-shot" href="../assets/memory.png" target="_blank" rel="noopener">
-              <img src="../assets/memory.png" loading="lazy" alt="Serein memory reclaim panel preview">
+            <a class="showcase-shot" href="../assets/memory-en.png" target="_blank" rel="noopener">
+              <img src="../assets/memory-en.png" loading="lazy" alt="Serein memory reclaim panel preview in English">
             </a>
             <div class="showcase-meta">
               <div class="showcase-tag">01 / MEMORY RECLAIM</div>
@@ -205,8 +214,8 @@
           </article>
 
           <article class="showcase-card squircle-card">
-            <a class="showcase-shot" href="../assets/junk.png" target="_blank" rel="noopener">
-              <img src="../assets/junk.png" loading="lazy" alt="Serein junk cleaner panel preview">
+            <a class="showcase-shot" href="../assets/junk-en.png" target="_blank" rel="noopener">
+              <img src="../assets/junk-en.png" loading="lazy" alt="Serein junk cleaner panel preview in English">
             </a>
             <div class="showcase-meta">
               <div class="showcase-tag">02 / JUNK CLEANER</div>
@@ -216,8 +225,8 @@
           </article>
 
           <article class="showcase-card squircle-card">
-            <a class="showcase-shot" href="../assets/uninstall.png" target="_blank" rel="noopener">
-              <img src="../assets/uninstall.png" loading="lazy" alt="Serein smart app uninstaller preview">
+            <a class="showcase-shot" href="../assets/uninstall-en.png" target="_blank" rel="noopener">
+              <img src="../assets/uninstall-en.png" loading="lazy" alt="Serein smart app uninstaller preview in English">
             </a>
             <div class="showcase-meta">
               <div class="showcase-tag">03 / SMART UNINSTALLER</div>
@@ -261,9 +270,9 @@
           </article>
 
           <article class="feature-card squircle-card">
-            <div class="feature-index">05 / APPLE HIG 2026</div>
-            <h3>Native Vibrancy &amp; Accessibility</h3>
-            <p>Respects Reduce Motion, Reduce Transparency, and Increase Contrast, with continuous squircle geometry, ≥10 pt badges, keyboard shortcuts, and VoiceOver labels.</p>
+            <div class="feature-index">05 / BILINGUAL &amp; HIG</div>
+            <h3>Native Bilingual UI &amp; Accessibility</h3>
+            <p>Ships native <code>en.lproj</code> and <code>zh-Hans.lproj</code> bundles, respects Reduce Motion, Reduce Transparency, and Increase Contrast, with continuous squircle geometry and VoiceOver labels.</p>
           </article>
 
           <article class="feature-card squircle-card">
@@ -322,16 +331,20 @@
                 <td>Limited per-app toggles</td>
                 <td>Separate menu bar manager app</td>
               </tr>
+              <tr>
+                <td>UI Localization</td>
+                <td class="col-serein"><strong>Native English &amp; Simplified Chinese</strong></td>
+                <td>Built-in multilingual</td>
+                <td>Commonly supported</td>
+              </tr>
             </tbody>
           </table>
         </div>
 
         <div class="code-box squircle-card">
-          <div># Verify the Universal DMG SHA-256 checksum (v0.2.0)</div>
-          <code>shasum -a 256 ~/Downloads/Serein-0.2.0-macOS-universal.dmg</code><br>
-          <span class="code-muted">SHA-256: 91e87923cad25f2691fbc144a91875a662ac5a2904c361a627aa930c56592e8c</span><br><br>
-          <div># If Gatekeeper blocks first launch (not yet notarized)</div>
-          <code>xattr -dr com.apple.quarantine /Applications/Serein.app</code>
+          <div># Verify the Universal DMG SHA-256 checksum (v0.3.0 · Apple Notarized)</div>
+          <code>shasum -a 256 ~/Downloads/Serein-0.3.0-macOS-universal.dmg</code><br>
+          <span class="code-muted">SHA-256: df43e76b6ffdb38bab846eae46b9f11050b4c979791fbfe4a380598d8f5391ec</span>
         </div>
       </div>
     </section>
@@ -342,20 +355,24 @@
         <h2>Frequently asked questions</h2>
         <div class="faq-list">
           <details class="faq-item squircle-card" open>
-            <summary>Why does macOS ask to confirm on first launch?</summary>
-            <p>Serein <code>v0.2.0</code> is signed with an Apple <code>Developer ID Application</code> certificate (Hardened Runtime + timestamp) but is not yet Apple-notarized. Right-click Serein.app in Finder and choose <strong>Open</strong>, or run <code>xattr -dr com.apple.quarantine /Applications/Serein.app</code>.</p>
+            <summary>How does Serein choose between English and Simplified Chinese?</summary>
+            <p>Serein <code>v0.3.0</code> ships standard macOS <code>en.lproj</code> and <code>zh-Hans.lproj</code> localization bundles. It automatically follows your macOS language (Simplified Chinese on Simplified Chinese systems, English everywhere else) and supports per-app overrides in <strong>System Settings → General → Language &amp; Region</strong>.</p>
+          </details>
+          <details class="faq-item squircle-card">
+            <summary>Is Serein signed and notarized by Apple?</summary>
+            <p>Yes. Both <code>Serein.app</code> and <code>Serein-0.3.0-macOS-universal.dmg</code> are signed with an Apple <code>Developer ID Application</code> certificate, notarized by Apple, and stapled — drag to <strong>Applications</strong> and launch cleanly.</p>
           </details>
           <details class="faq-item squircle-card">
             <summary>Is the native Menu Bar Hider reversible and safe?</summary>
             <p>Yes. It only writes the target non-sandboxed app's <code>NSStatusItem VisibleCC</code> preference key — no code injection, no SIP changes, and one-click restore at any time. Sandboxed apps link directly to System Settings.</p>
           </details>
           <details class="faq-item squircle-card">
-            <summary>Can I undo Junk Cleanup or Smart Uninstaller actions?</summary>
+            <summary>Can I undo Junk Cleaner or Smart Uninstaller actions?</summary>
             <p>Yes. Both default to moving items to Trash. Permanent deletion only runs when you explicitly toggle Direct Delete (or delete Xcode Simulator runtimes), protected by a press-and-hold confirmation button.</p>
           </details>
           <details class="faq-item squircle-card">
             <summary>Does Serein support Apple Silicon (M1–M4) and Intel Macs?</summary>
-            <p>Yes. <code>Serein-0.2.0-macOS-universal.dmg</code> ships native <code>arm64</code> and <code>x86_64</code> binaries for macOS 13.0 and later.</p>
+            <p>Yes. <code>Serein-0.3.0-macOS-universal.dmg</code> ships native <code>arm64</code> and <code>x86_64</code> binaries for macOS 13.0 and later.</p>
           </details>
         </div>
       </div>

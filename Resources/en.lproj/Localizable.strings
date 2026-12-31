@@ -1,0 +1,499 @@
+/* Status Bar Menu & Tooltip */
+"menu.open_serein" = "Open Serein";
+"menu.memory" = "Memory Reclaim";
+"menu.uninstall" = "Smart Uninstaller";
+"menu.junk" = "Junk Cleaner";
+"menu.menubar" = "Menu Bar Hider";
+"menu.quit_serein" = "Quit Serein";
+
+"status.disk.free_used" = "Startup disk: %@ free (%ld%% used)";
+"status.disk.free_only" = "Startup disk: %@ free";
+"status.disk.unknown" = "Startup disk unavailable";
+"status.pressure.value" = "Memory pressure: %@";
+"status.pressure.waiting" = "Waiting for memory pressure";
+"status.memory.percent" = "Memory %ld%%";
+"status.memory.unknown" = "Memory unavailable";
+
+/* Memory Pressure & Reclaim */
+"pressure.normal" = "Normal";
+"pressure.warning" = "High";
+"pressure.critical" = "Critical";
+"pressure.unknown" = "Unknown";
+
+"reclaim.cancelled" = "Memory reclaim canceled.";
+"reclaim.failed" = "Memory reclaim failed.";
+"reclaim.failed_details" = "Memory reclaim failed. %@";
+"reclaim.done_freed" = "Memory reclaim complete — freed %@.";
+"reclaim.done" = "Memory reclaim complete.";
+"reclaim.launch_failed" = "Unable to start memory reclaim. %@";
+
+/* Screen Titles & Header */
+"screen.memory" = "Memory Reclaim";
+"screen.junk" = "Junk Cleaner";
+"screen.applications" = "Smart Uninstaller";
+"screen.menubar" = "Menu Bar Hider";
+"header.back" = "Back";
+"header.more_actions" = "More Actions";
+"header.open_activity_monitor" = "Open Activity Monitor";
+"header.open_trash" = "Open Trash";
+"header.filter_results" = "Filter Results";
+
+/* Overview */
+"overview.action.memory.title" = "Memory Reclaim";
+"overview.action.memory.detail" = "Reclaim inactive memory or quit heavy apps";
+"overview.action.uninstall.title" = "Smart Uninstaller";
+"overview.action.uninstall.detail" = "Inspect apps and residue, or drop any .app";
+"overview.action.junk.title" = "Junk Cleaner";
+"overview.action.junk.detail" = "Scan caches, logs, and build artifacts";
+"overview.action.menubar.title" = "Menu Bar Hider";
+"overview.action.menubar.detail" = "Natively hide third-party menu bar icons";
+
+"overview.disk.title" = "Startup Disk";
+"overview.disk.used_total" = "%ld%% used · %@ total";
+"overview.disk.total_only" = "%@ total";
+"overview.disk.unavailable" = "Unavailable";
+"overview.memory.title" = "Memory";
+"overview.memory.waiting" = "Reading memory…";
+
+/* Common Actions & Controls */
+"common.cancel" = "Cancel";
+"common.close" = "Close";
+"common.clear" = "Clear";
+"common.clear_search" = "Clear search";
+"common.clear_filter" = "Clear Filter";
+"common.rescan" = "Rescan";
+"common.dismiss" = "Dismiss";
+"common.dismiss_result" = "Dismiss result";
+"common.show_in_finder" = "Show in Finder";
+"common.show_item_in_finder" = "Show %@ in Finder";
+"common.copy_path" = "Copy Path";
+"common.copy_bundle_id" = "Copy Bundle ID";
+"common.select" = "Select";
+"common.deselect" = "Deselect";
+"common.running" = "Running";
+"common.open_trash" = "Open Trash";
+"common.open_settings" = "Open Settings";
+"common.toggle.on" = "On";
+"common.toggle.off" = "Off";
+"common.checkbox.on" = "Selected";
+"common.checkbox.mixed" = "Partially selected";
+"common.checkbox.off" = "Not selected";
+"common.other" = "Other";
+"common.app_fallback" = "App";
+
+/* Count Forms */
+"count.items.one" = "%ld item";
+"count.items.other" = "%ld items";
+"count.simulators.one" = "%ld simulator";
+"count.simulators.other" = "%ld simulators";
+"count.apps.one" = "%ld app";
+"count.apps.other" = "%ld apps";
+"count.matching_apps.one" = "%ld matching app";
+"count.matching_apps.other" = "%ld matching apps";
+"count.more_categories.one" = "%ld more category selected";
+"count.more_categories.other" = "%ld more categories selected";
+"count.unchecked.one" = "%ld unchecked";
+"count.unchecked.other" = "%ld unchecked";
+"count.protected_paths.one" = "%ld protected path skipped";
+"count.protected_paths.other" = "%ld protected paths skipped";
+"count.pending_relaunch.one" = "%ld app pending relaunch";
+"count.pending_relaunch.other" = "%ld apps pending relaunch";
+
+/* Confirmation Tray */
+"confirm.title.quit" = "Quit App?";
+"confirm.title.partial_permanent" = "Confirm Deletion?";
+"confirm.title.permanent" = "Delete Permanently?";
+"confirm.title.system" = "Confirm Cleanup?";
+"confirm.title.trash" = "Move to Trash?";
+
+"confirm.subtitle.quit" = "Send a quit request to %@. Unsaved documents can still be saved.";
+"confirm.part.direct_delete.one" = "%ld item will be deleted directly (bypasses Trash). ";
+"confirm.part.direct_delete.other" = "%ld items will be deleted directly (bypasses Trash). ";
+"confirm.part.simulators.one" = "%ld simulator will be deleted via Xcode. ";
+"confirm.part.simulators.other" = "%ld simulators will be deleted via Xcode. ";
+"confirm.part.system.one" = "%ld system leftover requires admin access to archive. ";
+"confirm.part.system.other" = "%ld system leftovers require admin access to archive. ";
+"confirm.part.rest_trash.one" = "The remaining %ld item moves to Trash. ";
+"confirm.part.rest_trash.other" = "The remaining %ld items move to Trash. ";
+"confirm.part.irreversible.both" = "Direct deletions and simulator removals cannot be undone.";
+"confirm.part.irreversible.direct" = "Direct deletions cannot be undone.";
+"confirm.part.irreversible.sim" = "Simulator removals cannot be undone.";
+"confirm.part.irreversible.all" = "This action cannot be undone.";
+"confirm.subtitle.trash" = "Selected items will move to Trash and can be restored anytime.";
+
+"confirm.pill.irreversible" = "Irreversible";
+"confirm.pill.includes_irreversible" = "Has irreversible";
+"confirm.pill.includes_archive" = "Has archive";
+"confirm.pill.requires_archive" = "Admin archive";
+"confirm.pill.reversible" = "Reversible";
+
+"confirm.hold.confirm" = "Hold to Confirm";
+"confirm.hold.permanent" = "Hold to Delete";
+"confirm.hold.holding" = "Keep holding…";
+"confirm.button.quit" = "Quit App";
+"confirm.button.authorize_clean" = "Authorize & Clean";
+"confirm.button.trash" = "Move to Trash";
+"hold.not_started" = "Not started";
+"hold.accessibility_hint" = "Press and hold for %.1f seconds to permanently delete";
+
+/* Permissions Tray & Guide Panel */
+"permissions.tray.title" = "Some Paths Skipped";
+"permissions.tray.subtitle" = "Protected folders require Full Disk Access and were safely skipped.";
+"permissions.tray.copied" = "Copied";
+"permissions.tray.copy" = "Copy Paths";
+
+"permission.accessibility.title" = "Grant Accessibility Access";
+"permission.accessibility.settings" = "Privacy & Security → Accessibility";
+"permission.fda.title" = "Grant Full Disk Access";
+"permission.fda.settings" = "Privacy & Security → Full Disk Access";
+"permission.granted" = "Permission Granted";
+"permission.drag_help" = "Drag into the System Settings list";
+"permission.drag_prompt" = "Drag %@.app into the settings list";
+"permission.step1" = "Drag the %@ icon above straight into the System Settings list.";
+"permission.step2" = "If an existing entry still fails, select it, click “−” to remove it, then drag again.";
+"permission.waiting.granted" = "Access granted — closing automatically";
+"permission.waiting.pending" = "Waiting for permission…";
+"permission.reveal_help" = "Reveal %@.app in Finder";
+"permission.open_page" = "Open Settings";
+"permission.draggable.label" = "Draggable %@.app icon";
+"permission.draggable.help" = "Drag this icon into the System Settings authorization list";
+
+/* Applications Panel */
+"apps.search.prompt" = "Search apps";
+"apps.choose_button" = "Choose .app…";
+"apps.sizing_progress" = "Sizing %ld/%ld";
+"apps.total_size" = "Apps total %@";
+"apps.total_size.help" = "Sorted by .app bundle size; open an app to inspect caches and data";
+"apps.sort.size" = "Size";
+"apps.sort.size.help" = "Sort by size (largest first)";
+"apps.sort.name" = "Name";
+"apps.sort.name.help" = "Sort A–Z";
+"apps.refresh.help" = "Refresh apps and sizes";
+"apps.scanning" = "Scanning installed apps";
+"apps.empty" = "No installed apps found";
+"apps.no_matches" = "No matching apps";
+"apps.context.inspect" = "Inspect Related Files";
+"apps.picker.message" = "Choose an application to uninstall";
+"apps.error.invalid_path" = "This path cannot be uninstalled as an app.";
+"apps.error.invalid_drop" = "This item is not an uninstallable app.";
+
+/* Menu Bar Hider Panel */
+"menubar.search.prompt" = "Search menu bar apps";
+"menubar.refresh.help" = "Rescan menu bar icons";
+"menubar.settings.button" = "Settings";
+"menubar.settings.help" = "Open macOS System Settings → Menu Bar";
+"menubar.ax.banner" = "Loaded apps from preferences. Grant Accessibility to also scan the live overflow bar.";
+"menubar.ax.grant" = "Grant";
+"menubar.scanning" = "Scanning menu bar icons";
+"menubar.empty" = "No hideable third-party icons found";
+"menubar.section.native" = "Native Hiding Supported (%ld)";
+"menubar.select_all_visible" = "Select Visible";
+"menubar.deselect_all" = "Deselect All";
+"menubar.section.sandboxed" = "Sandboxed · Toggle in System Settings (%ld)";
+"menubar.sandboxed.subtitle" = "Protected container — manage in System Settings";
+"menubar.badge.pending_relaunch" = "Relaunch";
+"menubar.badge.hidden" = "Hidden";
+"menubar.badge.overflow" = "Overflow";
+"menubar.badge.pinned" = "Pinned";
+"menubar.action.relaunch" = "Relaunch";
+"menubar.action.restore" = "Restore";
+"menubar.result.restored.one" = "Restored native visibility for %ld app";
+"menubar.result.restored.other" = "Restored native visibility for %ld apps";
+"menubar.result.hidden.one" = "Saved native hide flag for %ld app";
+"menubar.result.hidden.other" = "Saved native hide flag for %ld apps";
+"menubar.result.relaunch_hint" = "Relaunch affected running apps to apply immediately.";
+"menubar.result.relaunch_now.one" = "Relaunch %ld App Now";
+"menubar.result.relaunch_now.other" = "Relaunch %ld Apps Now";
+"menubar.footer.selected_restore.one" = "%ld selected · Restore visibility";
+"menubar.footer.selected_restore.other" = "%ld selected · Restore visibility";
+"menubar.footer.selected_hide.one" = "%ld selected · Hide natively";
+"menubar.footer.selected_hide.other" = "%ld selected · Hide natively";
+"menubar.footer.visiblecc_hint" = "Controlled via native macOS VisibleCC preferences";
+"menubar.footer.relaunch_hint" = "Click Relaunch or restart the app to apply";
+"menubar.footer.idle_title" = "Select third-party icons to hide";
+"menubar.footer.idle_subtitle" = "Hidden items also stay out of system >> overflow";
+"menubar.footer.relaunch_button" = "Relaunch (%ld)";
+"menubar.footer.restore_button" = "Restore";
+"menubar.footer.hide_button" = "Hide";
+
+"menubar.note.sandboxed" = "Sandboxed app — toggle in System Settings → Menu Bar";
+"menubar.note.hidden_pending" = "Hidden flag saved · Relaunch app to apply";
+"menubar.note.hidden" = "Natively hidden";
+"menubar.note.overflow" = "Currently in system >> overflow";
+"menubar.note.pinned" = "Currently visible in menu bar";
+"menubar.note.running" = "Running · Native hiding supported";
+"menubar.note.stopped" = "Not running · Native hiding supported";
+"menubar.fail.sandboxed" = "Sandboxed app — toggle in System Settings";
+"menubar.fail.write" = "Failed to write preference — manage in System Settings";
+
+/* Memory Panel */
+"memory.card.title" = "Memory Used";
+"memory.card.unavailable" = "Unavailable";
+"memory.reclaim.working" = "Reclaiming…";
+"memory.reclaim.button" = "Reclaim";
+"memory.reclaim.help" = "Requires administrator access. Reclaims purgeable cache; quit apps below to free active memory.";
+"memory.used_percent" = "%ld%% used";
+"memory.section.quittable" = "Quittable Apps";
+"memory.section.footprint" = "App Memory";
+"memory.section.footprint.help" = "Combined physical memory used by the app and its child processes";
+"memory.refresh.help" = "Refresh app list";
+"memory.empty" = "No quittable user apps";
+"memory.row.restricted" = "System permissions restrict reading this process's memory";
+"memory.row.quitting" = "Quitting…";
+"memory.row.quit" = "Quit";
+"memory.row.quit_accessibility" = "Quit %@";
+"memory.footer.default" = "Memory reclaim requires admin access; quitting apps prompts to save.";
+"memory.status.waiting" = "Waiting for authorization or reclaim…";
+"memory.status.terminated" = "%@ quit.";
+"memory.status.requested" = "Asked %@ to quit. Handle any save prompts if shown.";
+"memory.status.not_yet" = "%@ hasn't quit yet. Check for save prompts or quit manually.";
+"memory.status.failed" = "Unable to ask %@ to quit.";
+
+/* Review Panel (Junk & Uninstall) */
+"review.scanning.junk" = "Scanning disk";
+"review.scanning.uninstall" = "Analyzing related files";
+"review.header.junk" = "Scan Results";
+"review.header.uninstall" = "Related Files";
+"review.filter.prompt" = "Filter by name, category, or path";
+"review.filter.matched" = "Matched %ld/%ld";
+"review.selected_ratio" = "%ld/%ld selected";
+"review.recommended_button" = "Safe Defaults";
+"review.collapse_all" = "Collapse All";
+"review.expand_all" = "Expand All";
+"review.direct_delete.on" = "Direct delete — bypasses Trash";
+"review.direct_delete.off" = "Move to Trash — reversible";
+"review.direct_delete.label" = "Direct Delete";
+"review.direct_delete.help" = "Delete permanently without moving to Trash; turn off to move items to Trash";
+"review.running_warning" = "%@ is running — quit before uninstalling";
+"review.uninstall.quit_failed" = "Unable to ask %@ to quit — please quit manually.";
+"review.uninstall.quit_requested" = "Asked %@ to quit. Handle any save prompts first.";
+"review.uninstall.quit_not_yet" = "%@ hasn't quit yet — save work or quit manually.";
+"review.uninstall.select_app_first_error" = "Select the application first.";
+"review.uninstall.running_error" = "%@ is running. Quit the app before uninstalling.";
+
+"review.complete.uninstall" = "Uninstall Complete";
+"review.complete.junk" = "All Clean";
+"review.complete.fallback" = "All cleanable items have been processed";
+"review.summary.deleted.one" = "Deleted %ld item (%@)";
+"review.summary.deleted.other" = "Deleted %ld items (%@)";
+"review.summary.moved.one" = "Moved %ld item to Trash (%@)";
+"review.summary.moved.other" = "Moved %ld items to Trash (%@)";
+"review.summary.simulators.one" = "Deleted %ld simulator (%@)";
+"review.summary.simulators.other" = "Deleted %ld simulators (%@)";
+"review.summary.archived.one" = "Archived %ld system leftover";
+"review.summary.archived.other" = "Archived %ld system leftovers";
+"review.summary.archived_location.one" = "Archived %ld system leftover to %@";
+"review.summary.archived_location.other" = "Archived %ld system leftovers to %@";
+"review.button.recovery_folder" = "Recovery Folder";
+"review.button.show_recovery_folder" = "Show Recovery Folder in Finder";
+"review.button.app_list" = "App List";
+"review.button.overview" = "Overview";
+"review.empty.none" = "Nothing to remove";
+"review.empty.some_skipped" = "Nothing to remove (some paths skipped)";
+"review.empty.view_skipped" = "View Skipped Paths";
+"review.empty.no_filter_matches" = "No matching items";
+
+"review.banner.partial" = "Partially Completed";
+"review.banner.done" = "Cleanup Complete";
+"review.banner.failed" = "Action Failed";
+
+"review.category.select" = "Select %@";
+"review.category.recommended" = "Safe";
+"review.category.collapse_hint" = "Collapse items";
+"review.category.expand_hint" = "Expand items";
+"review.tag.permanent" = "Permanent";
+"review.tag.admin" = "Admin";
+
+/* Review Footer */
+"footer.prefix.direct_empty" = "Direct delete ·";
+"footer.prefix.trash_empty" = "Move to Trash ·";
+"footer.prefix.includes_permanent" = "Has permanent ·";
+"footer.prefix.permanent" = "Delete permanently ·";
+"footer.prefix.includes_archive" = "Has archive ·";
+"footer.prefix.requires_archive" = "Admin archive ·";
+"footer.prefix.trash" = "Move to Trash ·";
+
+"footer.button.delete_all" = "Delete All";
+"footer.button.confirm_delete" = "Confirm Delete";
+"footer.button.delete" = "Delete";
+"footer.button.delete_simulators" = "Delete Simulators";
+"footer.button.authorize_clean" = "Authorize & Clean";
+"footer.button.trash" = "Move to Trash";
+"footer.button.cleaning" = "Cleaning…";
+
+"footer.note.direct_empty" = "Direct delete mode — bypasses Trash";
+"footer.note.trash_empty" = "Trash mode — reversible";
+"footer.note.mixed_all_short" = "Delete / Sim / Archive";
+"footer.note.mixed_all" = "%ld selected · Delete / Sim / Archive";
+"footer.note.direct_sim" = "%ld selected · Direct delete & simulators";
+"footer.note.direct_sys" = "%ld selected · Direct delete & archive";
+"footer.note.direct" = "%ld selected · Bypasses Trash";
+"footer.note.sim_only" = "%ld selected · Permanent deletion";
+"footer.note.sys_only" = "%ld selected · Admin archive required";
+"footer.note.sim_sys" = "%ld selected · Permanent & archive";
+"footer.note.has_sim" = "%ld selected · Includes permanent";
+"footer.note.has_sys" = "%ld selected · Includes archive";
+"footer.note.trash" = "%ld selected · Reversible via Trash";
+
+"footer.scanning.title" = "Safe defaults will be selected automatically";
+"footer.scanning.subtitle" = "Cancel anytime to stop scanning";
+"footer.empty.done" = "Done";
+"footer.empty.none" = "Nothing to remove";
+"footer.uninstall.missing_app" = "Select main app first";
+"footer.uninstall.select_app" = "Select App";
+
+/* Radar, Storage Bar & Drop Overlay */
+"radar.preparing" = "Preparing scan";
+"radar.waiting_dirs" = "Waiting to scan folders…";
+"radar.cancel" = "Cancel Scan";
+"radar.stage.junk" = "Scanning · %@";
+"radar.stage.uninstall" = "Analyzing %@ · %@";
+"radar.ticker.checking" = "Checking: %@";
+"radar.ticker.junk_default" = "Checking file sizes and ownership";
+"radar.ticker.uninstall_default" = "Locating signed helpers, caches, and launch items";
+
+"bar.expand_hint" = "Expand this category";
+"bar.selected_amount" = "· Selected %@";
+
+"drop.title" = "Drop to inspect app files";
+"drop.subtitle" = "Drop any .app here to scan associated residue";
+
+/* Uninstall Progress Stages */
+"stage.uninstall.application" = "Application";
+"stage.uninstall.caches_logs" = "Caches & Logs";
+"stage.uninstall.data_containers" = "Data & Containers";
+"stage.uninstall.launch_items" = "Launch Items";
+
+/* Categories & Short Radar Labels */
+"category.web_cache" = "Web Caches";
+"category.web_cache.short" = "Web";
+"category.app_cache" = "App Caches";
+"category.app_cache.short" = "Caches";
+"category.dev_download_cache" = "Developer Caches";
+"category.dev_download_cache.short" = "Dev";
+"category.gradle_cache" = "Gradle Caches";
+"category.gradle_cache.short" = "Gradle";
+"category.gradle_dist" = "Gradle Distributions";
+"category.gradle_dist.short" = "Gradle Dist";
+"category.steam_cache" = "Steam Caches";
+"category.steam_cache.short" = "Steam";
+"category.old_diagnostics" = "Old Diagnostic Reports";
+"category.old_diagnostics.short" = "Diagnostics";
+"category.rotated_logs" = "Rotated Logs";
+"category.rotated_logs.short" = "Logs";
+"category.xcode_intermediates" = "Xcode Build Intermediates";
+"category.xcode_intermediates.short" = "Xcode Build";
+"category.xcode_device_support" = "Xcode Device Symbols";
+"category.xcode_device_support.short" = "Symbols";
+"category.simulators" = "Simulator Devices";
+"category.simulators.short" = "Simulators";
+"category.duplicate_installers" = "Duplicate Installers";
+"category.duplicate_installers.short" = "Duplicates";
+"category.downloaded_installers" = "Downloaded Installers";
+"category.downloaded_installers.short" = "Installers";
+"category.lemon_residue" = "Lemon Leftovers";
+"category.lemon_residue.short" = "Leftovers";
+"category.application" = "Application";
+"category.application.short" = "App";
+"category.app_logs" = "App Logs";
+"category.app_logs.short" = "Logs";
+"category.window_state" = "Saved Window State";
+"category.window_state.short" = "State";
+"category.preferences" = "Preferences";
+"category.preferences.short" = "Prefs";
+"category.app_data" = "App Data";
+"category.app_data.short" = "Data";
+"category.app_web_data" = "App Web Data";
+"category.app_web_data.short" = "Web Data";
+"category.app_containers" = "App Containers";
+"category.app_containers.short" = "Containers";
+"category.app_launch_items" = "Launch Items";
+"category.app_launch_items.short" = "Launch";
+
+/* FileTools Candidate Labels, Notes & Errors */
+"junk.chrome_headless" = "Chrome Headless · Temp Cache";
+"junk.container_cache" = "%@ (Container Cache)";
+"junk.app.wechat_devtools" = "WeChat DevTools";
+"junk.suffix.dawn" = "Dawn Cache";
+"junk.suffix.shader" = "Shader Cache";
+"junk.suffix.gpu" = "GPU Cache";
+"junk.suffix.webgpu" = "WebGPU Cache";
+"junk.suffix.dawn_shader" = "Dawn Shader Cache";
+"junk.suffix.sw" = "Service Worker Cache";
+"junk.label.partition" = "%@ · Partition %@";
+"junk.label.browser_cache" = "%@ · Browser %@";
+"junk.note.service_worker" = "Some sites may need to re-cache offline assets.";
+
+"junk.dev.clang" = "Clang Module Cache";
+"junk.dev.fontconfig" = "fontconfig Cache";
+"junk.dev.mesa" = "Mesa Shader Cache";
+"junk.dev.node" = "Node.js Cache";
+"junk.dev.uv" = "uv Cache";
+"junk.dev.uv.note" = "uv will re-download dependencies or tools when needed.";
+"junk.dev.npx" = "npx Temporary Cache";
+"junk.dev.npx.note" = "Packages will be re-downloaded when run via npx.";
+"junk.dev.brew_downloads" = "Homebrew Download Cache";
+"junk.dev.brew_downloads.note" = "Installed packages are unaffected; re-downloaded if reinstalled.";
+"junk.dev.brew_api" = "Homebrew API Cache";
+"junk.dev.brew_api.note" = "Refreshed automatically on the next brew run.";
+"junk.dev.brew_bootsnap" = "Homebrew Bootsnap Cache";
+"junk.dev.brew_bootsnap.note" = "Rebuilt automatically on the next brew run.";
+"junk.dev.swiftpm" = "SwiftPM Package Cache";
+"junk.dev.swiftpm.note" = "SwiftPM will re-download packages when resolving dependencies.";
+"junk.dev.maven" = "Maven Local Repository";
+"junk.dev.maven.note" = "Maven will re-download dependencies on the next build.";
+"junk.dev.gradle_daemon" = "Gradle Daemon Logs";
+"junk.dev.gradle_daemon.note" = "Rebuilt automatically on the next Gradle build.";
+"junk.dev.cargo_cache" = "Cargo Download Cache";
+"junk.dev.cargo_cache.note" = "Cargo will re-download crates on the next build.";
+"junk.dev.cargo_src" = "Cargo Source Cache";
+"junk.dev.cargo_src.note" = "Cargo will re-extract crates on the next build.";
+"junk.dev.pub" = "Dart / Flutter Pub Cache";
+"junk.dev.pub.note" = "Dependencies will be re-downloaded on the next pub get.";
+"junk.dev.pnpm" = "pnpm Store Cache";
+"junk.dev.pnpm.note" = "pnpm will re-download packages on the next install.";
+"junk.dev.puppeteer" = "Puppeteer Browser Cache";
+"junk.dev.puppeteer.note" = "Puppeteer may need to re-download its browser on next run.";
+"junk.dev.huggingface" = "Hugging Face Model Cache";
+"junk.dev.huggingface.note" = "Models will need to be re-downloaded when loaded again.";
+"junk.dev.hyperframes" = "Hyperframes Cache";
+"junk.dev.hyperframes.note" = "Assets may be regenerated or downloaded on next use.";
+"junk.dev.magpie" = "Magpie Cache";
+"junk.dev.magpie.note" = "Includes Magpie's Bun runtime and local state; re-downloaded or rebuilt on next launch.";
+"junk.dev.menuclock" = "MenuClock Cache";
+"junk.dev.menuclock.note" = "Rebuilt automatically on next use.";
+"junk.dev.python_bytecode" = "Python Bytecode Cache";
+"junk.dev.python_bytecode.note" = "Regenerated automatically on next run.";
+
+"junk.note.gradle_cache" = "May regenerate files or re-download dependencies on next build.";
+"junk.note.gradle_dist" = "Will be re-downloaded if this Gradle version is used again.";
+"junk.note.steam" = "Safe to clean after quitting Steam; game installs and saves are stored elsewhere.";
+"junk.note.device_support" = "Xcode may re-copy or download symbols when debugging this device again.";
+"junk.note.simulator" = "Deleting removes apps, data, and test state inside this simulator.";
+"junk.blocked.simulator_in_use" = "In use — shut down simulator before deleting";
+"junk.note.installer" = "Select only after confirming this installer is no longer needed.";
+"junk.note.duplicate_installer" = "Byte-verified duplicate; keeping %@.";
+"junk.note.in_use_prefix" = "Currently in use · %@";
+"junk.note.in_use" = "Currently in use — quit the app before cleaning.";
+"junk.note.unverified_prefix" = "Could not verify lock status · %@";
+"junk.note.unverified" = "Could not verify whether in use — review before cleaning.";
+"junk.note.lemon_admin" = "Requires administrator access; archived to system recovery folder.";
+"uninstall.note.system_launch" = "System-level launch item; requires administrator privileges.";
+"uninstall.blocked.system_launch" = "Read-only notice — manage manually in System Settings or Finder";
+
+"file.error.app_moved" = "%@ · App location changed — rescan first";
+"file.error.open_paths_failed" = "Could not check open file locks — canceled for safety";
+"file.error.no_direct_permission" = "%@ · No permission to delete directly (system-owned or read-only); use Trash or Finder instead";
+"file.error.changed_since_scan" = "%@ · Contents changed since scan";
+"file.error.lemon_installed" = "%@ · Lemon installation detected — rescan first";
+"file.error.path_changed_or_in_use" = "%@ · Path changed or currently in use";
+"file.error.original_missing" = "%@ · Matching original file no longer found";
+"file.error.no_delete_permission" = "No permission to delete — handle in Finder";
+"file.error.no_trash_permission" = "No permission to move to Trash — handle in Finder";
+"file.error.launchd_mismatch" = "%@ · Running background service does not match plist on disk";
+"file.error.launchd_stop_failed" = "%@ · Unable to stop background service";
+"file.error.helper_running" = "%@ · Background helper is still running";
+"file.error.admin_cancelled" = "Administrator authorization canceled";
+"file.error.archive_failed" = "Unable to archive this system leftover";
+"file.error.simulator_changed" = "Simulator is booted or its path changed";
+"file.error.simulator_delete_failed" = "Xcode failed to delete simulator";

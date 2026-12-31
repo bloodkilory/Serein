@@ -14,6 +14,10 @@ xcrun actool Resources/AppIcon.icon \
     --output-partial-info-plist "$PWD/build/actool-partial.plist" \
     --output-format human-readable-text >/dev/null
 cp Resources/AppIcon.icns "$app_dir/Contents/Resources/AppIcon.icns"
+for lproj in Resources/*.lproj; do
+    rm -rf "$app_dir/Contents/Resources/${lproj:t}"
+    cp -R "$lproj" "$app_dir/Contents/Resources/${lproj:t}"
+done
 xcrun swiftc -O -target "$(uname -m)-apple-macosx13.0" -module-name Serein Sources/*.swift -o "$app_dir/Contents/MacOS/Serein"
 sign_identity="$(security find-identity -v -p codesigning 2>/dev/null | grep -m1 'Apple Development' | sed -E 's/.*"([^"]+)".*/\1/' || true)"
 if [ -n "$sign_identity" ]; then

@@ -12,6 +12,8 @@ struct CoreChecks {
             withExtendedLifetime(buffer) { Thread.sleep(forTimeInterval: 5) }
             return
         }
+        L10n.overrideLanguage = "zh-Hans"
+        defer { L10n.overrideLanguage = nil }
         let fm = FileManager.default
         let home = fm.temporaryDirectory.resolvingSymlinksInPath().appendingPathComponent("yuliang-check-\(UUID().uuidString)")
         try fm.createDirectory(at: home, withIntermediateDirectories: true)
@@ -171,6 +173,9 @@ struct CoreChecks {
                 "容量小数统一保留两位以便纵列对齐")
         require(formatMemoryBytes(25_769_803_776) == "24.00 GB" && formatMemoryBytes(0) == "0 B",
                 "内存显示采用 1024 进制与活动监视器一致")
+        require(formatCompactMemoryPair(used: 19_058_917_376, total: 25_769_803_776) == "17.75 / 24 GB"
+                && formatCompactMemoryPair(used: 109_951_162_778, total: 137_438_953_472) == "102.4 / 128 GB",
+                "概览紧凑内存比值省略重复单位与多余小数，避免与英文徽章并排截断")
         require(SystemMetrics.appFootprint(pid: getpid(), bundleURL: nil) != nil, "可读取当前进程树内存占用")
         let batchFootprints = SystemMetrics.appFootprints(for: [(pid: getpid(), bundleURL: nil)])
         require(batchFootprints[getpid()] != nil, "批量进程树快照可读取当前进程")
@@ -1056,7 +1061,79 @@ struct CoreChecks {
             )
         }
 
-        print("通过：卸载归属、符号链接、目录替换、重复安装包、诊断日志、逐项移动、语义命名、流式扫描、可退出应用过滤、菜单栏原生隐藏规则、对比度和监控数据。")
+        // 双语本地化核验（en 与 zh-Hans 键集一致、英文单复数、分类解析、扫描/卸载/清理内存与菜单栏隐藏文案）
+        let enStringsURL = URL(fileURLWithPath: "Resources/en.lproj/Localizable.strings")
+        let zhStringsURL = URL(fileURLWithPath: "Resources/zh-Hans.lproj/Localizable.strings")
+        guard let enData = try? Data(contentsOf: enStringsURL),
+              let zhData = try? Data(contentsOf: zhStringsURL),
+              let enDict = try? PropertyListSerialization.propertyList(from: enData, format: nil) as? [String: String],
+              let zhDict = try? PropertyListSerialization.propertyList(from: zhData, format: nil) as? [String: String] else {
+            fatalError("无法解析 Resources/en.lproj 或 Resources/zh-Hans.lproj 的 Localizable.strings")
+        }
+        require(!enDict.isEmpty && Set(enDict.keys) == Set(zhDict.keys),
+                "en.lproj 与 zh-Hans.lproj 的键集必须完全一致")
+        require(enDict.values.allSatisfy { !$0.isEmpty } && zhDict.values.allSatisfy { !$0.isEmpty },
+                "本地化文案不得为空")
+        for (key, value) in enDict {
+            require(value.range(of: #"[\p{Han}]"#, options: .regularExpression) == nil,
+                    "英文字符串表不应包含中文字符：\(key) = \(value)")
+        }
+
+        L10n.overrideLanguage = "en"
+        require(MemoryPressure.normal.localizedTitle == "Normal"
+                && MemoryPressure.warning.localizedTitle == "High"
+                && MemoryPressure.critical.localizedTitle == "Critical",
+                "英文内存压力状态文案正确")
+        require(SystemMetrics.reclaimOutcome(exitStatus: 1, details: "User canceled. (-128)", before: 1000, after: 1000).message == "Memory reclaim canceled.",
+                "英文取消清理内存文案正确")
+        require(SystemMetrics.reclaimOutcome(exitStatus: 1, details: "", before: 1000, after: 1000).message == "Memory reclaim failed.",
+                "英文清理内存失败文案正确")
+        require(SystemMetrics.reclaimOutcome(exitStatus: 0, details: "", before: 1_000_000, after: 1_000_000).message == "Memory reclaim complete.",
+                "英文清理内存完成文案正确")
+        require(SystemMetrics.reclaimOutcome(exitStatus: 0, details: "", before: 2_097_152, after: 0).message == "Memory reclaim complete — freed 2.00 MB.",
+                "英文清理内存释放量文案正确")
+        require(L10n.count("count.items", 1) == "1 item" && L10n.count("count.items", 3) == "3 items",
+                "英文 item 单复数正确")
+        require(L10n.count("count.apps", 1) == "1 app" && L10n.count("count.apps", 2) == "2 apps",
+                "英文 app 单复数正确")
+        require(L10n.count("count.simulators", 1) == "1 simulator" && L10n.count("count.simulators", 4) == "4 simulators",
+                "英文 simulator 单复数正确")
+        for category in ScanCategory.allCases {
+            require(ScanCategory.resolve(category.title) == category,
+                    "英文分类标题可反解回唯一 ScanCategory：\(category.title)")
+            require(category.title.range(of: #"[\p{Han}]"#, options: .regularExpression) == nil
+                    && category.shortTitle.range(of: #"[\p{Han}]"#, options: .regularExpression) == nil,
+                    "英文分类名称与短标签不得包含中文：\(category.title)")
+        }
+        let enJunk = tools.scanJunk(includeInstallers: true).values
+        require(enJunk.first(where: { canonical($0.url) == canonical(pipCache) })?.category == "Developer Caches",
+                "英文垃圾扫描分类为 Developer Caches")
+        require(enJunk.first(where: { canonical($0.url) == canonical(chromeSW) })?.displayName == "Chrome · Default Service Worker Cache",
+                "英文 Chrome Service Worker 缓存名称正确")
+        require(enJunk.first(where: { canonical($0.url) == canonical(headlessRoot) })?.displayName == "Chrome Headless · Temp Cache",
+                "英文 Chrome Headless 缓存名称正确")
+        require(enJunk.first(where: { canonical($0.url) == canonical(simDir) })?.category == "Simulator Devices",
+                "英文模拟器分类名称正确")
+        require(enJunk.allSatisfy { item in
+            let text = [item.category, item.note, item.blockedReason].compactMap { $0 }.joined(separator: " ")
+            return text.range(of: #"[\p{Han}]"#, options: .regularExpression) == nil
+        }, "英文垃圾扫描分类、备注与阻塞原因均不含中文")
+        let enUninstall = tools.uninstall(extInstalled).values
+        require(enUninstall.first(where: { canonical($0.url) == canonical(extApp) })?.category == "Application",
+                "英文卸载主程序分类为 Application")
+        require(enUninstall.first(where: { canonical($0.url) == canonical(sysDaemon) })?.blockedReason == "Read-only notice — manage manually in System Settings or Finder",
+                "英文系统级启动项提示文案正确")
+        let sandboxedCheck = MenuBarHideCandidate(
+            id: "com.example.sandboxed", bundleIdentifier: "com.example.sandboxed",
+            name: "SandboxedApp", appPath: nil, pid: 0, isRunning: false, isInOverflow: false,
+            hasLivePosition: false, isSystemHidden: false, isSandboxed: true,
+            statusItemKeys: ["NSStatusItem VisibleCC Item-0"], note: nil
+        )
+        let enMenuBarFail = MenuBarHiderTools.setNativeHidden(true, for: [sandboxedCheck])
+        require(enMenuBarFail.failed.first?.reason == "Sandboxed app — toggle in System Settings",
+                "英文状态栏隐藏失败原因正确")
+
+        print("通过：卸载归属、符号链接、目录替换、重复安装包、诊断日志、逐项移动、语义命名、流式扫描、可退出应用过滤、菜单栏原生隐藏规则、双语本地化、对比度和监控数据。")
     }
 
     static func contrastWithWhite(_ color: NSColor) -> Double {

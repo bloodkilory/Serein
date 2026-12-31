@@ -238,18 +238,18 @@ enum MenuBarHiderTools {
             let isOverflow = live?.isOverflow ?? false
             let note: String? = {
                 if sandboxed {
-                    return "沙盒应用，需在「系统设置 → 菜单栏」即时开关"
+                    return L10n.tr("menubar.note.sandboxed")
                 }
                 if hidden {
-                    return running != nil && live != nil ? "已写入隐藏 · 重启应用后生效" : "已原生隐藏"
+                    return running != nil && live != nil ? L10n.tr("menubar.note.hidden_pending") : L10n.tr("menubar.note.hidden")
                 }
                 if let desc = live?.desc, !desc.isEmpty, desc != displayName {
                     return desc
                 }
                 if live != nil {
-                    return isOverflow ? "当前位于系统 >> 折叠区" : "当前位于状态栏常驻区"
+                    return isOverflow ? L10n.tr("menubar.note.overflow") : L10n.tr("menubar.note.pinned")
                 }
-                return running != nil ? "运行中 · 支持原生隐藏" : "未运行 · 支持原生隐藏"
+                return running != nil ? L10n.tr("menubar.note.running") : L10n.tr("menubar.note.stopped")
             }()
 
             candidates.append(MenuBarHideCandidate(
@@ -290,7 +290,7 @@ enum MenuBarHiderTools {
 
         for item in candidates {
             guard item.canNativeHide else {
-                failed.append((item.name, "沙盒应用需在系统设置中关闭"))
+                failed.append((item.name, L10n.tr("menubar.fail.sandboxed")))
                 continue
             }
             let targetKeys = item.statusItemKeys.isEmpty ? ["NSStatusItem VisibleCC Item-0"] : item.statusItemKeys
@@ -306,7 +306,7 @@ enum MenuBarHiderTools {
                 appliedNames.append(item.name)
                 appliedIDs.append(item.id)
             } else {
-                failed.append((item.name, "写入偏好失败，请前往系统设置关闭"))
+                failed.append((item.name, L10n.tr("menubar.fail.write")))
             }
         }
 

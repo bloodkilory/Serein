@@ -15,6 +15,13 @@ enum MemoryPressure: String, Sendable {
         else { return nil }
     }
 
+    var localizedTitle: String {
+        switch self {
+        case .normal: L10n.tr("pressure.normal")
+        case .warning: L10n.tr("pressure.warning")
+        case .critical: L10n.tr("pressure.critical")
+        }
+    }
 }
 
 struct DiskSpace: Equatable, Sendable {
@@ -227,16 +234,16 @@ enum SystemMetrics {
     static func reclaimOutcome(exitStatus: Int32, details: String, before: UInt64?, after: UInt64?) -> ReclaimResult {
         guard exitStatus == 0 else {
             if details.contains("(-128)") {
-                return ReclaimResult(succeeded: false, cancelled: true, message: "已取消清理。", freedBytes: nil)
+                return ReclaimResult(succeeded: false, cancelled: true, message: L10n.tr("reclaim.cancelled"), freedBytes: nil)
             }
-            let message = details.isEmpty ? "清理内存失败。" : "清理内存失败。\(details)"
+            let message = details.isEmpty ? L10n.tr("reclaim.failed") : L10n.tr("reclaim.failed_details", details)
             return ReclaimResult(succeeded: false, cancelled: false, message: message, freedBytes: nil)
         }
         if let before, let after, after < before, before - after >= 1_048_576 {
             let freed = Int64(before - after)
-            return ReclaimResult(succeeded: true, cancelled: false, message: "清理内存完成，已释放 \(formatMemoryBytes(freed))。", freedBytes: freed)
+            return ReclaimResult(succeeded: true, cancelled: false, message: L10n.tr("reclaim.done_freed", formatMemoryBytes(freed)), freedBytes: freed)
         }
-        return ReclaimResult(succeeded: true, cancelled: false, message: "清理内存完成。", freedBytes: nil)
+        return ReclaimResult(succeeded: true, cancelled: false, message: L10n.tr("reclaim.done"), freedBytes: nil)
     }
 
     /// 系统代为询问管理员授权，仅以低优先级运行 macOS 自带的 purge，清理前后改在进程内用 Mach 统计采样，减少额外子进程缺页。
@@ -255,7 +262,7 @@ enum SystemMetrics {
             try process.run()
         } catch {
             return ReclaimResult(succeeded: false, cancelled: false,
-                                 message: "无法启动清理内存。\(error.localizedDescription)", freedBytes: nil)
+                                 message: L10n.tr("reclaim.launch_failed", error.localizedDescription), freedBytes: nil)
         }
         var stderrData = Data()
         let group = DispatchGroup()
@@ -298,4 +305,27 @@ func formatMemoryBytes(_ value: Int64) -> String {
     if d >= mib { return String(format: "%.2f MB", d / mib) }
     if d >= kib { return String(format: "%.1f KB", d / kib) }
     return "\(value) B"
+}
+
+/// 紧凑的「已用 / 总量」内存比值格式，避免在窄概览卡片中与英文压力徽章并排时截断。
+func formatCompactMemoryPair(used: UInt64, total: UInt64) -> String {
+    let gib = 1024.0 * 1024.0 * 1024.0
+    let tib = gib * 1024.0
+    let u = Double(used)
+    let t = Double(total)
+    func compactUnit(_ value: Double, unit: String) -> String {
+        let rounded = value.rounded()
+        if abs(value - rounded) < 0.005 {
+            return String(format: "%.0f %@", rounded, unit)
+        }
+        return String(format: "%.2f %@", value, unit)
+    }
+    if t >= tib && u >= tib {
+        return String(format: "%.2f / %@", u / tib, compactUnit(t / tib, unit: "TB"))
+    }
+    if t >= gib && u >= gib {
+        let usedFmt = (u / gib) >= 100 ? "%.1f" : "%.2f"
+        return String(format: "\(usedFmt) / %@", u / gib, compactUnit(t / gib, unit: "GB"))
+    }
+    return "\(formatMemoryBytes(Int64(used))) / \(formatMemoryBytes(Int64(total)))"
 }

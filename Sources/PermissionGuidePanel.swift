@@ -8,15 +8,15 @@ enum SystemPermissionKind {
 
     var title: String {
         switch self {
-        case .accessibility: "授予辅助功能权限"
-        case .fullDiskAccess: "授予完全磁盘访问权限"
+        case .accessibility: L10n.tr("permission.accessibility.title")
+        case .fullDiskAccess: L10n.tr("permission.fda.title")
         }
     }
 
     var systemSettingsTitle: String {
         switch self {
-        case .accessibility: "隐私与安全性 → 辅助功能"
-        case .fullDiskAccess: "隐私与安全性 → 完全磁盘访问权限"
+        case .accessibility: L10n.tr("permission.accessibility.settings")
+        case .fullDiskAccess: L10n.tr("permission.fda.settings")
         }
     }
 
@@ -206,7 +206,7 @@ private struct PermissionGuideView: View {
                                 .font(.system(size: 38))
                                 .foregroundStyle(MeterTone.toneColor(.normal))
                                 .accessibilityHidden(true)
-                            Text("已获得权限")
+                            Text(L10n.tr("permission.granted"))
                                 .font(.system(size: 12.5, weight: .semibold))
                                 .foregroundStyle(MeterTone.toneColor(.normal))
                         }
@@ -214,12 +214,12 @@ private struct PermissionGuideView: View {
                         VStack(spacing: 6) {
                             DraggableAppBundleView(bundleURL: Bundle.main.bundleURL, appName: appName)
                                 .frame(width: 72, height: 72)
-                                .help("按住拖入系统设置的授权列表")
+                                .help(L10n.tr("permission.drag_help"))
                             HStack(spacing: 4) {
                                 Image(systemName: "hand.draw")
                                     .font(.system(size: 10.5, weight: .semibold))
                                     .accessibilityHidden(true)
-                                Text("拖起 \(appName).app 放入授权列表")
+                                Text(L10n.tr("permission.drag_prompt", appName))
                                     .font(.system(size: 11.5, weight: .medium))
                             }
                             .foregroundStyle(ink)
@@ -230,8 +230,8 @@ private struct PermissionGuideView: View {
             }
 
             VStack(alignment: .leading, spacing: 7) {
-                stepRow(num: "1", text: "按住上方 \(appName) 图标，直接拖进系统设置列表")
-                stepRow(num: "2", text: "若列表已有旧条目勾选后仍无效，先选中旧条目点左下角「−」删除后再拖入")
+                stepRow(num: "1", text: L10n.tr("permission.step1", appName))
+                stepRow(num: "2", text: L10n.tr("permission.step2"))
             }
             .padding(11)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -250,7 +250,7 @@ private struct PermissionGuideView: View {
                         active: !model.isGranted
                     )
                     .frame(width: 10, height: 10)
-                    Text(model.isGranted ? "权限已生效，窗口即将自动关闭" : "正在等待拖入并生效…")
+                    Text(model.isGranted ? L10n.tr("permission.waiting.granted") : L10n.tr("permission.waiting.pending"))
                         .font(.system(size: 11.5, weight: .medium))
                         .foregroundStyle(model.isGranted ? MeterTone.toneColor(.normal) : Color.sereinSecondary)
                     Spacer()
@@ -261,11 +261,11 @@ private struct PermissionGuideView: View {
             Spacer(minLength: 0)
 
             HStack(spacing: 10) {
-                Button("在访达中显示", action: onRevealInFinder)
+                Button(L10n.tr("common.show_in_finder"), action: onRevealInFinder)
                     .buttonStyle(SubtlePillButtonStyle())
-                    .help("在访达中定位 \(appName).app")
+                    .help(L10n.tr("permission.reveal_help", appName))
                 Spacer()
-                Button("打开授权页", action: onOpenSettings)
+                Button(L10n.tr("permission.open_page"), action: onOpenSettings)
                     .buttonStyle(ProminentFillButtonStyle(fill: MeterTone.buttonFillColor(.storage)))
             }
             .padding(.bottom, 16)
@@ -311,7 +311,7 @@ private struct DraggableAppBundleView: NSViewRepresentable {
 
     func updateNSView(_ nsView: DraggableBundleNSView, context: Context) {
         nsView.bundleURL = bundleURL
-        nsView.setAccessibilityLabel("可拖动的 \(appName).app 图标")
+        nsView.setAccessibilityLabel(L10n.tr("permission.draggable.label", appName))
     }
 }
 
@@ -328,8 +328,8 @@ private final class DraggableBundleNSView: NSView, NSDraggingSource {
         self.iconImage.size = NSSize(width: 64, height: 64)
         setAccessibilityElement(true)
         setAccessibilityRole(.image)
-        setAccessibilityLabel("可拖动的 \(appName).app 图标")
-        setAccessibilityHelp("按住拖动此图标到系统设置授权列表中")
+        setAccessibilityLabel(L10n.tr("permission.draggable.label", appName))
+        setAccessibilityHelp(L10n.tr("permission.draggable.help"))
     }
 
     @available(*, unavailable)

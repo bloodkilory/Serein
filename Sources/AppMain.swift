@@ -259,24 +259,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             closePanel()
         }
         let menu = NSMenu()
-        let openItem = NSMenuItem(title: "打开 Serein", action: #selector(openOverview), keyEquivalent: "")
+        let openItem = NSMenuItem(title: L10n.tr("menu.open_serein"), action: #selector(openOverview), keyEquivalent: "")
         openItem.target = self
         menu.addItem(openItem)
         menu.addItem(.separator())
-        let memoryItem = NSMenuItem(title: "清理内存", action: #selector(openMemory), keyEquivalent: "")
+        let memoryItem = NSMenuItem(title: L10n.tr("menu.memory"), action: #selector(openMemory), keyEquivalent: "")
         memoryItem.target = self
         menu.addItem(memoryItem)
-        let appsItem = NSMenuItem(title: "强力卸载", action: #selector(openApplications), keyEquivalent: "")
+        let appsItem = NSMenuItem(title: L10n.tr("menu.uninstall"), action: #selector(openApplications), keyEquivalent: "")
         appsItem.target = self
         menu.addItem(appsItem)
-        let junkItem = NSMenuItem(title: "垃圾清理", action: #selector(openJunk), keyEquivalent: "")
+        let junkItem = NSMenuItem(title: L10n.tr("menu.junk"), action: #selector(openJunk), keyEquivalent: "")
         junkItem.target = self
         menu.addItem(junkItem)
-        let menuBarItem = NSMenuItem(title: "状态栏隐藏", action: #selector(openMenuBar), keyEquivalent: "")
+        let menuBarItem = NSMenuItem(title: L10n.tr("menu.menubar"), action: #selector(openMenuBar), keyEquivalent: "")
         menuBarItem.target = self
         menu.addItem(menuBarItem)
         menu.addItem(.separator())
-        let quitItem = NSMenuItem(title: "退出 Serein", action: #selector(quitApp), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: L10n.tr("menu.quit_serein"), action: #selector(quitApp), keyEquivalent: "q")
         quitItem.target = self
         quitItem.isEnabled = !coordinator.isOperating
         menu.addItem(quitItem)
@@ -532,11 +532,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private func drawStatus() {
         guard let button = status.button else { return }
         let disk = monitor.disk.map { disk in
-            let used = disk.usedFraction.map { "，已用 \(Int(($0 * 100).rounded()))%" } ?? ""
-            return "启动盘可用 \(formatBytes(disk.available))\(used)"
-        } ?? "启动盘容量未知"
-        let pressure = monitor.pressure.map { "内存压力\($0.rawValue)" } ?? "等候内存压力数据"
-        let memory = monitor.memory?.percent.map { "内存占用 \($0)%" } ?? "内存占用未知"
+            if let used = disk.usedFraction {
+                return L10n.tr("status.disk.free_used", formatBytes(disk.available), Int((used * 100).rounded()))
+            }
+            return L10n.tr("status.disk.free_only", formatBytes(disk.available))
+        } ?? L10n.tr("status.disk.unknown")
+        let pressure = monitor.pressure.map { L10n.tr("status.pressure.value", $0.localizedTitle) } ?? L10n.tr("status.pressure.waiting")
+        let memory = monitor.memory?.percent.map { L10n.tr("status.memory.percent", $0) } ?? L10n.tr("status.memory.unknown")
         let label = "\(disk) · \(memory) · \(pressure)"
         if button.toolTip != label {
             button.toolTip = label

@@ -20,7 +20,8 @@ Live disk &amp; memory gauge · Memory reclaim · Smart uninstaller · Junk clea
   </a>
   <img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13.0%2B-333333?style=flat-square&logo=apple&logoColor=white">
   <img alt="Architecture" src="https://img.shields.io/badge/Arch-arm64%20%7C%20x86__64-D9541F?style=flat-square">
-  <img alt="Tech Stack" src="https://img.shields.io/badge/SwiftUI%20%2B%20AppKit-Native-24292F?style=flat-square">
+  <img alt="Languages" src="https://img.shields.io/badge/Language-English%20%7C%20%E4%B8%AD%E6%96%87-0284C7?style=flat-square">
+  <img alt="Apple Notarized" src="https://img.shields.io/badge/Apple-Notarized-16A34A?style=flat-square">
   <a href="LICENSE">
     <img alt="MIT License" src="https://img.shields.io/badge/License-MIT-8B5CF6?style=flat-square">
   </a>
@@ -39,12 +40,12 @@ Live disk &amp; memory gauge · Memory reclaim · Smart uninstaller · Junk clea
 </div>
 
 <p align="center">
-  <img alt="Serein v0.2.0 Overview Preview" src="docs/assets/og-preview.png" width="100%">
+  <img alt="Serein v0.3.0 Overview Preview (English)" src="docs/assets/og-preview-en.png" width="100%">
 </p>
 
-**Serein** is a **free, open-source (MIT)** native macOS menu bar utility built with SwiftUI and AppKit — zero Electron, zero telemetry. It brings together a **49 pt live disk &amp; memory gauge, memory reclaim, smart app uninstaller, safe junk cleaner**, and a **native `VisibleCC` menu bar icon hider** inside a single crisp popover that releases its view hierarchy and icon cache when closed.
+**Serein** is a **free, open-source (MIT)** native macOS menu bar utility built with SwiftUI and AppKit — zero Electron, zero telemetry, full **English &amp; Simplified Chinese** localization. It brings together a **49 pt live disk &amp; memory gauge, memory reclaim, smart app uninstaller, safe junk cleaner**, and a **native `VisibleCC` menu bar icon hider** inside a single crisp popover that releases its view hierarchy and icon cache when closed.
 
-**What's new in v0.2.0**: Added **Menu Bar Hider** (writes native macOS `VisibleCC` preferences with one-click relaunch and termination guard), completed an **Apple HIG (2026)** refinement pass (material translucency, Increase Contrast / Reduce Transparency, VoiceOver semantics, `≥ 10 pt` badges, consistent continuous squircle corners, macOS 26+ soft scroll edges), and switched releases to **Developer ID Application** signing (Hardened Runtime + timestamp). [Download v0.2.0](https://github.com/bloodkilory/Serein/releases/latest) · [Official Website](https://bloodkilory.github.io/Serein/en/) · [中文文档](README.md)
+**What's new in v0.3.0**: Added full native **English UI localization** (`en.lproj` + `zh-Hans.lproj` following macOS system &amp; per-app language preferences, defaulting to English outside Simplified Chinese), refined the compact overview memory readout so it never truncates alongside English pressure badges, updated all documentation with real English screenshots, and shipped **Apple Developer ID signed &amp; notarized** Universal releases that open cleanly out of the box. [Download v0.3.0](https://github.com/bloodkilory/Serein/releases/latest) · [Official Website](https://bloodkilory.github.io/Serein/en/) · [中文文档](README.md)
 
 ## Live Menu Bar Status
 
@@ -54,38 +55,40 @@ Inside 49 pt of menu bar width, Serein draws a crisp AppKit gauge: the **left ri
 - **Disk threshold colors**: Blue below 85%, orange at 85%–91%, and red at 92%+, so storage pressure is visible without opening the popover.
 
 <p align="center">
-  <img alt="Menu bar glyph in light and dark appearance across three thresholds" src="docs/assets/menubar-preview.png" width="100%">
+  <img alt="Menu bar glyph in light and dark appearance across three thresholds" src="docs/assets/menubar-preview-en.png" width="100%">
 </p>
 
 ## Preview
 
-### Live v0.2.0 Popover (macOS 27.2.1)
+### Live v0.3.0 Popover (English UI)
 
 <p align="center">
-  <img alt="Serein v0.2.0 live popover screenshot on macOS 27.2.1" src="docs/assets/overview-live.png" width="380">
+  <img alt="Serein v0.3.0 live English popover screenshot on macOS" src="docs/assets/overview-live-en.png" width="380">
 </p>
 
-### Core Panels (Sample Data, Simplified Chinese UI)
+### Core Panels (Sample Data)
 
 <table>
   <tr>
     <td align="center" width="33%">
-      <img alt="Memory reclaim panel" src="docs/assets/memory.png" width="260"><br>
+      <img alt="Memory reclaim panel" src="docs/assets/memory-en.png" width="260"><br>
       <strong>Memory Reclaim</strong><br>
       <sub>Sparkline + process-tree memory ranking</sub>
     </td>
     <td align="center" width="33%">
-      <img alt="Junk cleaner panel" src="docs/assets/junk.png" width="260"><br>
+      <img alt="Junk cleaner panel" src="docs/assets/junk-en.png" width="260"><br>
       <strong>Junk Cleaner</strong><br>
       <sub>Breakdown bar + safe recommended defaults</sub>
     </td>
     <td align="center" width="33%">
-      <img alt="Smart uninstaller panel" src="docs/assets/uninstall.png" width="260"><br>
+      <img alt="Smart uninstaller panel" src="docs/assets/uninstall-en.png" width="260"><br>
       <strong>Smart Uninstaller</strong><br>
       <sub>App bundle + matched residue selection</sub>
     </td>
   </tr>
 </table>
+
+> Feature panel screenshots above use sample data so no personal paths or private apps are shown.
 
 ## Features
 
@@ -106,50 +109,55 @@ Inside 49 pt of menu bar width, Serein draws a crisp AppKit gauge: the **left ri
 | Developer &amp; System Junk Cleaner | Streaming scan + allocated blocks + safe defaults | Basic storage hints | Often bundled with heavy agents |
 | Smart App Uninstaller | **Drop-in `.app` + shared-updater guard** | App bundle only | Commonly supported |
 | Native Menu Bar Icon Hider | **Native `VisibleCC` + termination guard** | Limited per-app toggles | Separate menu bar manager app |
+| UI Localization | **Native English &amp; Simplified Chinese** | Built-in multilingual | Commonly supported |
 
 ## Safety &amp; Accuracy
 
 - **Actual allocated bytes**: Measures disk allocation blocks so sparse files never inflate reclaimable totals.
-- **Trash by default**: Junk Cleanup and Smart Uninstaller move files to Trash so changes are reversible. Direct Delete requires explicit toggle + press-and-hold confirmation.
+- **Trash by default**: Junk Cleaner and Smart Uninstaller move files to Trash so changes are reversible. Direct Delete requires explicit toggle + press-and-hold confirmation.
 - **Pre-flight re-verification**: Re-checks file identity, timestamps, permissions, and active locks right before acting.
 - **Protected folders skipped gracefully**: Unreadable paths never abort scans; view and copy them from the footer tray or drag Serein into System Settings via the floating permission guide.
 
+## Languages
+
+Serein ships standard macOS `en.lproj` and `zh-Hans.lproj` localization bundles:
+
+- Automatically uses **Simplified Chinese** on Simplified Chinese systems and defaults to **English** everywhere else.
+- Override per app anytime in **System Settings → General → Language &amp; Region → Applications**.
+
 ## Download &amp; Install
 
-1. Download `Serein-0.2.0-macOS-universal.dmg` from [Releases](https://github.com/bloodkilory/Serein/releases/latest) (Apple Silicon &amp; Intel Universal, macOS 13.0+).
-2. Open the `.dmg` and drag `Serein.app` into **Applications**.
+1. Download `Serein-0.3.0-macOS-universal.dmg` (~7.9 MB) from [Releases](https://github.com/bloodkilory/Serein/releases/latest) (Apple Silicon &amp; Intel Universal, macOS 13.0+).
+2. Open the `.dmg`, drag `Serein.app` into **Applications**, and launch — `v0.3.0` is **signed with an Apple Developer ID certificate and notarized by Apple**, so Gatekeeper opens it without workarounds.
 3. Optional: verify integrity against `SHA256SUMS.txt`:
 
 ```sh
-shasum -a 256 ~/Downloads/Serein-0.2.0-macOS-universal.dmg
-# 91e87923cad25f2691fbc144a91875a662ac5a2904c361a627aa930c56592e8c
+shasum -a 256 ~/Downloads/Serein-0.3.0-macOS-universal.dmg
+# df43e76b6ffdb38bab846eae46b9f11050b4c979791fbfe4a380598d8f5391ec
 ```
-
-> Official releases are signed with a `Developer ID Application` certificate (Hardened Runtime + timestamp) but are not yet Apple-notarized. If Gatekeeper blocks first launch, right-click `Serein.app` in Finder and choose **Open**, or run:
->
-> ```sh
-> xattr -dr com.apple.quarantine /Applications/Serein.app
-> ```
 
 Optional permissions in **System Settings → Privacy &amp; Security**: **Full Disk Access** (scan more protected directories) and **Accessibility** (supplement live menu bar overflow discovery).
 
 ## Local Checks &amp; Build
 
 ```sh
-# Run core logic checks
+# Run core logic and bilingual localization checks
 ./scripts/check.sh
 
 # Build build/Serein.app for current arch (macOS 13.0+, signs with available stable certificate)
 ./scripts/build.sh
+
+# Build Universal (arm64 + x86_64) signed & notarized release DMG
+./scripts/package_release_dmg.sh 0.3.0
 ```
 
 ## Project Layout
 
-- `Sources/`: SwiftUI panels, AppKit menu bar glyph, scanner/uninstaller, system metrics, Menu Bar Hider, and floating permission guide
-- `Tests/`: `CoreChecks.swift` core verification suite
-- `Resources/`: Layered `AppIcon.icon` and `AppIcon.icns`
-- `scripts/`: Check, build, and icon generation scripts
-- `docs/`: Bilingual GitHub Pages site, design docs, audit report, launch kit, and assets
+- `Sources/`: SwiftUI panels, AppKit menu bar glyph, localization (`Localization.swift`), scanner/uninstaller, system metrics, Menu Bar Hider, and floating permission guide
+- `Tests/`: `CoreChecks.swift` core &amp; bilingual localization verification suite
+- `Resources/`: Layered `AppIcon.icon`, `AppIcon.icns`, and `en.lproj` / `zh-Hans.lproj` string tables
+- `scripts/`: Check, build, Universal DMG notarization/packaging, and icon generation scripts
+- `docs/`: Bilingual GitHub Pages site, design docs, audit report, launch kit, and bilingual assets (`docs/assets/`)
 
 ## Follow Updates
 

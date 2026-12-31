@@ -120,6 +120,7 @@ struct InstalledApp: Identifiable, Sendable {
 struct FileCandidate: Identifiable, Sendable {
     let url: URL
     let displayName: String
+    let categoryID: ScanCategory
     let category: String
     let selectedByDefault: Bool
     let bytes: Int64
@@ -297,7 +298,12 @@ struct FileTools: Sendable {
                    shouldCancel: (@Sendable () -> Bool)? = nil,
                    onProgress: (@Sendable (ScanProgress) -> Void)? = nil) -> ScanResult<FileCandidate> {
         var result = ScanResult<FileCandidate>()
-        let tracker = ScanProgressTracker(stages: ["应用程序", "缓存与日志", "数据与容器", "启动项"],
+        let tracker = ScanProgressTracker(stages: [
+            L10n.tr("stage.uninstall.application"),
+            L10n.tr("stage.uninstall.caches_logs"),
+            L10n.tr("stage.uninstall.data_containers"),
+            L10n.tr("stage.uninstall.launch_items")
+        ],
                                           onProgress: onProgress)
         guard application(at: app.url)?.identifier == app.identifier else {
             result.inaccessible.insert(app.url.path)
@@ -306,7 +312,7 @@ struct FileTools: Sendable {
         tracker.inspecting(app.name)
         let id = app.identifier
         var addedPaths = Set<String>()
-        func addUnique(_ url: URL, _ category: String, selected: Bool = true,
+        func addUnique(_ url: URL, _ category: ScanCategory, selected: Bool = true,
                        displayName: String? = nil, note: String? = nil,
                        blocked: String? = nil, includeEmpty: Bool = false, administrator: Bool = false) {
             let key = Self.normalizedMatchPath(url.standardizedFileURL.path).lowercased()
@@ -315,7 +321,7 @@ struct FileTools: Sendable {
                 blocked: blocked, includeEmpty: includeEmpty, administrator: administrator,
                 to: &result, tracker: tracker)
         }
-        addUnique(app.url, "应用程序", displayName: app.name, includeEmpty: true)
+        addUnique(app.url, .application, displayName: app.name, includeEmpty: true)
         guard result.values.contains(where: { $0.id == app.id }) else {
             result.inaccessible.insert(app.url.path)
             tracker.finish()
@@ -366,10 +372,10 @@ struct FileTools: Sendable {
         let groupIDs = verifiedAppGroups(for: app, helpers: helpers, otherIDsLower: otherIDsLower,
                                          otherDeclaredGroupsLower: otherDeclaredGroups, cachedSigning: cachedSigning)
 
-        let cacheLogRules: [(String, String, Bool)] = [
-            ("Caches/%@", "应用缓存", true),
-            ("Logs/%@", "应用日志", true),
-            ("Saved Application State/%@.savedState", "窗口状态", true)
+        let cacheLogRules: [(String, ScanCategory, Bool)] = [
+            ("Caches/%@", .appCache, true),
+            ("Logs/%@", .appLogs, true),
+            ("Saved Application State/%@.savedState", .windowState, true)
         ]
         for identifier in identifiers {
             if shouldCancel?() == true { return result }
@@ -382,7 +388,7 @@ struct FileTools: Sendable {
                     var location = [CChar](repeating: 0, count: Int(PATH_MAX))
                     if confstr(key, &location, location.count) > 0 {
                         let root = URL(fileURLWithPath: String(cString: location)).resolvingSymlinksInPath()
-                        addUnique(root.appendingPathComponent(identifier), "应用缓存", includeEmpty: true)
+                        addUnique(root.appendingPathComponent(identifier), .appCache, includeEmpty: true)
                     }
                 }
             }
@@ -393,21 +399,21 @@ struct FileTools: Sendable {
             for candidate in matchingVendorProduct(vendor: vp.vendor, product: vp.product,
                                                    in: libraries.appendingPathComponent("Caches"),
                                                    inaccessible: &result.inaccessible) {
-                addUnique(candidate, "应用缓存", selected: true)
+                addUnique(candidate, .appCache, selected: true)
             }
         }
         if shouldCancel?() == true { return result }
 
         tracker.beginStage(3)
-        let dataRules: [(String, String, Bool)] = [
-            ("Preferences/%@.plist", "偏好设置", false),
-            ("Application Support/%@", "应用数据", false),
-            ("HTTPStorages/%@", "应用网站数据", false),
-            ("HTTPStorages/%@.binarycookies", "应用网站数据", false),
-            ("Cookies/%@.binarycookies", "应用网站数据", false),
-            ("WebKit/%@", "应用网站数据", false),
-            ("Containers/%@", "应用容器", false),
-            ("Application Scripts/%@", "应用容器", false)
+        let dataRules: [(String, ScanCategory, Bool)] = [
+            ("Preferences/%@.plist", .preferences, false),
+            ("Application Support/%@", .appData, false),
+            ("HTTPStorages/%@", .appWebData, false),
+            ("HTTPStorages/%@.binarycookies", .appWebData, false),
+            ("Cookies/%@.binarycookies", .appWebData, false),
+            ("WebKit/%@", .appWebData, false),
+            ("Containers/%@", .appContainers, false),
+            ("Application Scripts/%@", .appContainers, false)
         ]
         let byHostDir = libraries.appendingPathComponent("Preferences/ByHost")
         let byHostEntries = children(of: byHostDir, inaccessible: &result.inaccessible)
@@ -434,7 +440,7 @@ struct FileTools: Sendable {
             let byHostPattern = "^\(escapedID)\\.(?:[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}|[0-9A-Fa-f]{12})\\.plist$"
             for url in byHostEntries where url.lastPathComponent.range(of: byHostPattern, options: .regularExpression) != nil {
                 if shouldCancel?() == true { return result }
-                addUnique(url, "偏好设置", selected: false)
+                addUnique(url, .preferences, selected: false)
             }
         }
         // 同 Bundle ID 的精确点分下级组件（如 com.tencent.meeting.UpdateServer），排除其他已安装应用。
@@ -443,15 +449,15 @@ struct FileTools: Sendable {
             let isClaimedByOther: (String) -> Bool = { stem in
                 otherIDs.contains { Self.isSameOrChildBundle(stem, of: $0) }
             }
-            let subChecks: [([URL], String, [String], Bool)] = [
-                (appSupportEntries, "应用数据", [], false),
-                (cacheEntries, "应用缓存", [], false),
-                (logEntries, "应用日志", [], false),
-                (httpEntries, "应用网站数据", [".binarycookies"], false),
-                (webkitEntries, "应用网站数据", [], false),
-                (containerEntries, "应用容器", [], false),
-                (scriptEntries, "应用容器", [], false),
-                (prefEntries, "偏好设置", [".plist"], true)
+            let subChecks: [([URL], ScanCategory, [String], Bool)] = [
+                (appSupportEntries, .appData, [], false),
+                (cacheEntries, .appCache, [], false),
+                (logEntries, .appLogs, [], false),
+                (httpEntries, .appWebData, [".binarycookies"], false),
+                (webkitEntries, .appWebData, [], false),
+                (containerEntries, .appContainers, [], false),
+                (scriptEntries, .appContainers, [], false),
+                (prefEntries, .preferences, [".plist"], true)
             ]
             for (entries, category, stripSuffixes, requireSuffix) in subChecks {
                 for url in entries {
@@ -462,24 +468,24 @@ struct FileTools: Sendable {
                         continue
                     }
                     guard stem.lowercased().hasPrefix(dotPrefixLower), !isClaimedByOther(stem) else { continue }
-                    addUnique(url, category, selected: false, includeEmpty: category == "应用容器")
+                    addUnique(url, category, selected: false, includeEmpty: category == .appContainers)
                 }
             }
         }
         // 应用自身声明的 App Group 容器、脚本与偏好文件。
         for groupID in groupIDs {
             if shouldCancel?() == true { return result }
-            addUnique(libraries.appendingPathComponent("Group Containers/\(groupID)"), "应用容器", selected: false, includeEmpty: true)
-            addUnique(libraries.appendingPathComponent("Application Scripts/\(groupID)"), "应用容器", selected: false, includeEmpty: true)
-            addUnique(libraries.appendingPathComponent("Preferences/\(groupID).plist"), "偏好设置", selected: false)
+            addUnique(libraries.appendingPathComponent("Group Containers/\(groupID)"), .appContainers, selected: false, includeEmpty: true)
+            addUnique(libraries.appendingPathComponent("Application Scripts/\(groupID)"), .appContainers, selected: false, includeEmpty: true)
+            addUnique(libraries.appendingPathComponent("Preferences/\(groupID).plist"), .preferences, selected: false)
         }
         // 按精确 group.<id> 或 <10位TeamID>.<id> 兜底（覆盖重签名或不同 Team ID 签名的 App Group，如 Paste / 腾讯会议）。
         let escapedMainID = NSRegularExpression.escapedPattern(for: id)
         let exactGroupPattern = "^(?:group\\.\(escapedMainID)|[A-Z0-9]{10}\\.\(escapedMainID))$"
         for (entries, category, isPlist) in [
-            (groupEntries, "应用容器", false),
-            (scriptEntries, "应用容器", false),
-            (prefEntries, "偏好设置", true)
+            (groupEntries, ScanCategory.appContainers, false),
+            (scriptEntries, ScanCategory.appContainers, false),
+            (prefEntries, ScanCategory.preferences, true)
         ] {
             for url in entries {
                 let raw = url.lastPathComponent
@@ -496,7 +502,7 @@ struct FileTools: Sendable {
             for candidate in matchingVendorProduct(vendor: vp.vendor, product: vp.product,
                                                    in: libraries.appendingPathComponent("Application Support"),
                                                    inaccessible: &result.inaccessible) {
-                addUnique(candidate, "应用数据", selected: false)
+                addUnique(candidate, .appData, selected: false)
             }
         }
         // 精确应用名数据/缓存目录（如 Application Support/Paste、Caches/Codex），含 CFBundleAlternateNames，仅当名称具辨识度且唯一时纳入。
@@ -554,7 +560,7 @@ struct FileTools: Sendable {
                !Self.isSharedUpdaterBundleID(folderName),
                !skippedTopLevelAppSupport.contains(folderLower) {
                 for url in appSupportEntries where url.lastPathComponent.caseInsensitiveCompare(folderName) == .orderedSame {
-                    addUnique(url, "应用数据", selected: false)
+                    addUnique(url, .appData, selected: false)
                 }
             }
             if !folderLower.hasPrefix("com.apple."),
@@ -562,7 +568,7 @@ struct FileTools: Sendable {
                !folderLower.hasSuffix(".shipit"),
                !skippedTopLevelCaches.contains(folderLower) {
                 for url in cacheEntries where url.lastPathComponent.caseInsensitiveCompare(folderName) == .orderedSame {
-                    addUnique(url, "应用缓存", selected: true)
+                    addUnique(url, .appCache, selected: true)
                 }
             }
             if folderName.count >= 8 || folderName.contains(" ") {
@@ -579,7 +585,7 @@ struct FileTools: Sendable {
                           isCanonical(vendorDir), FileStamp(vendorDir)?.isDirectory == true else { continue }
                     for child in children(of: vendorDir, inaccessible: &ignoredVendorInaccessible)
                     where child.lastPathComponent.caseInsensitiveCompare(folderName) == .orderedSame {
-                        addUnique(child, "应用缓存", selected: true)
+                        addUnique(child, .appCache, selected: true)
                     }
                 }
                 for vendorDir in appSupportEntries {
@@ -594,7 +600,7 @@ struct FileTools: Sendable {
                           isCanonical(vendorDir), FileStamp(vendorDir)?.isDirectory == true else { continue }
                     for child in children(of: vendorDir, inaccessible: &ignoredVendorInaccessible)
                     where child.lastPathComponent.caseInsensitiveCompare(folderName) == .orderedSame {
-                        addUnique(child, "应用数据", selected: false)
+                        addUnique(child, .appData, selected: false)
                     }
                 }
             }
@@ -612,7 +618,7 @@ struct FileTools: Sendable {
                     let pattern = "^\(escaped)_[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}\\.plist$"
                     if fileName.range(of: pattern, options: .regularExpression) != nil {
                         let isMain = (exec == mainExec)
-                        addUnique(url, "应用日志", selected: isMain)
+                        addUnique(url, .appLogs, selected: isMain)
                         break
                     }
                 }
@@ -623,22 +629,22 @@ struct FileTools: Sendable {
         tracker.beginStage(4)
         for agent in uninstallLaunchAgents(for: app, helpers: helpers, otherIDs: otherIDs, inaccessible: &result.inaccessible) {
             if shouldCancel?() == true { return result }
-            addUnique(agent.url, "应用启动项")
+            addUnique(agent.url, .appLaunchItems)
         }
         // 仅提示系统级启动项（只读阻塞，避免误删系统组件或误导用户以为已全部清除）
         for sysAgent in systemLaunchItems(for: app, helpers: helpers, otherIDs: otherIDs, inaccessible: &result.inaccessible) {
             if shouldCancel?() == true { return result }
-            addUnique(sysAgent, "应用启动项", selected: false,
-                      note: "系统级启动项，需管理员授权处理。",
-                      blocked: "仅提示，请在系统设置或访达中手动管理", includeEmpty: true)
+            addUnique(sysAgent, .appLaunchItems, selected: false,
+                      note: L10n.tr("uninstall.note.system_launch"),
+                      blocked: L10n.tr("uninstall.blocked.system_launch"), includeEmpty: true)
         }
         if id == "com.tencent.Lemon",
            (cachedSigning(app.url, strict: true)?[kSecCodeInfoTeamIdentifier as String] as? String) == "88L2Q4487U" {
             for name in ["Tencent Lemon"] + helpers.compactMap({ $0.executableURL?.lastPathComponent }) {
-                addUnique(libraries.appendingPathComponent("Logs/\(name).log"), "应用日志")
+                addUnique(libraries.appendingPathComponent("Logs/\(name).log"), .appLogs)
             }
             for name in lemonPackets {
-                addUnique(libraries.appendingPathComponent("Preferences/\(name)"), "偏好设置",
+                addUnique(libraries.appendingPathComponent("Preferences/\(name)"), .preferences,
                           selected: false, includeEmpty: true)
             }
         }
@@ -991,13 +997,21 @@ struct FileTools: Sendable {
                   shouldCancel: (@Sendable () -> Bool)? = nil,
                   onProgress: (@Sendable (ScanProgress) -> Void)? = nil) -> ScanResult<FileCandidate> {
         var result = ScanResult<FileCandidate>()
-        var stages = [
-            "网页缓存", "应用缓存", "开发下载缓存", "Gradle 缓存",
-            "Gradle 下载", "Steam 生成缓存", "旧诊断报告", "轮转日志",
-            "Xcode 构建中间文件", "Xcode 真机调试符号", "模拟器设备"
+        var stages: [String] = [
+            ScanCategory.webCache.title,
+            ScanCategory.appCache.title,
+            ScanCategory.devDownloadCache.title,
+            ScanCategory.gradleCache.title,
+            ScanCategory.gradleDist.title,
+            ScanCategory.steamCache.title,
+            ScanCategory.oldDiagnostics.title,
+            ScanCategory.rotatedLogs.title,
+            ScanCategory.xcodeIntermediates.title,
+            ScanCategory.xcodeDeviceSupport.title,
+            ScanCategory.simulators.title
         ]
         if includeInstallers {
-            stages.append("下载的安装文件")
+            stages.append(ScanCategory.downloadedInstallers.title)
         }
         let tracker = ScanProgressTracker(stages: stages, onProgress: onProgress)
         let library = home.appendingPathComponent("Library")
@@ -1019,65 +1033,73 @@ struct FileTools: Sendable {
                 if shouldCancel?() == true { return result }
                 let label = browserCacheDisplayName(for: url, cacheRoot: cacheRoot)
                 tracker.inspecting(label)
-                add(url, "网页缓存", selected: true, displayName: label, to: &result, tracker: tracker)
+                add(url, .webCache, selected: true, displayName: label, to: &result, tracker: tracker)
             }
         }
         let appSupportRoot = library.appendingPathComponent("Application Support")
+        let dawnCache = L10n.tr("junk.suffix.dawn")
+        let shaderCache = L10n.tr("junk.suffix.shader")
+        let gpuCache = L10n.tr("junk.suffix.gpu")
+        let webGPUCache = L10n.tr("junk.suffix.webgpu")
+        let dawnShaderCache = L10n.tr("junk.suffix.dawn_shader")
+        let swCache = L10n.tr("junk.suffix.sw")
+        let swNote = L10n.tr("junk.note.service_worker")
+        let wechatName = L10n.tr("junk.app.wechat_devtools")
         let embeddedWebCaches: [(String, String, Bool, String?)] = [
-            ("Google/Chrome/GraphiteDawnCache", "Chrome · Dawn 缓存", true, nil),
-            ("Google/Chrome/GrShaderCache", "Chrome · 着色器缓存", true, nil),
-            ("Google/Chrome/*/GPUCache", "Chrome · GPU 缓存", true, nil),
-            ("Google/Chrome/*/DawnWebGPUCache", "Chrome · WebGPU 缓存", true, nil),
-            ("Google/Chrome/*/DawnGraphiteCache", "Chrome · Dawn 着色器缓存", true, nil),
-            ("Google/Chrome/*/Service Worker/CacheStorage", "Chrome · Service Worker 缓存", false, "清理后部分网页需重新缓存离线资源。"),
+            ("Google/Chrome/GraphiteDawnCache", "Chrome · \(dawnCache)", true, nil),
+            ("Google/Chrome/GrShaderCache", "Chrome · \(shaderCache)", true, nil),
+            ("Google/Chrome/*/GPUCache", "Chrome · \(gpuCache)", true, nil),
+            ("Google/Chrome/*/DawnWebGPUCache", "Chrome · \(webGPUCache)", true, nil),
+            ("Google/Chrome/*/DawnGraphiteCache", "Chrome · \(dawnShaderCache)", true, nil),
+            ("Google/Chrome/*/Service Worker/CacheStorage", "Chrome · \(swCache)", false, swNote),
             ("Claude/Cache.noindex", "Claude · Cache", true, nil),
             ("Claude/Code Cache", "Claude · Code Cache", true, nil),
-            ("Claude/GraphiteDawnCache", "Claude · Dawn 缓存", true, nil),
-            ("Claude/DawnGraphiteCache", "Claude · Dawn 着色器缓存", true, nil),
-            ("Claude/DawnWebGPUCache", "Claude · WebGPU 缓存", true, nil),
-            ("Claude/GPUCache", "Claude · GPU 缓存", true, nil),
-            ("Claude-3p/GraphiteDawnCache", "Claude-3p · Dawn 缓存", true, nil),
+            ("Claude/GraphiteDawnCache", "Claude · \(dawnCache)", true, nil),
+            ("Claude/DawnGraphiteCache", "Claude · \(dawnShaderCache)", true, nil),
+            ("Claude/DawnWebGPUCache", "Claude · \(webGPUCache)", true, nil),
+            ("Claude/GPUCache", "Claude · \(gpuCache)", true, nil),
+            ("Claude-3p/GraphiteDawnCache", "Claude-3p · \(dawnCache)", true, nil),
             ("Claude-3p/Code Cache", "Claude-3p · Code Cache", true, nil),
-            ("Claude-3p/GPUCache", "Claude-3p · GPU 缓存", true, nil),
-            ("Claude/Partitions/*/Cache.noindex", "Claude · 分区 Cache", true, nil),
-            ("Claude/Partitions/*/Code Cache.noindex", "Claude · 分区 Code Cache", true, nil),
-            ("Claude/Partitions/*/GPUCache", "Claude · 分区 GPU 缓存", true, nil),
-            ("Claude/Partitions/*/DawnGraphiteCache", "Claude · 分区 Dawn 着色器缓存", true, nil),
-            ("Claude/Partitions/*/DawnWebGPUCache", "Claude · 分区 WebGPU 缓存", true, nil),
-            ("Claude/Partitions/*/Service Worker/CacheStorage", "Claude · 分区 Service Worker 缓存", false, "清理后部分网页需重新缓存离线资源。"),
+            ("Claude-3p/GPUCache", "Claude-3p · \(gpuCache)", true, nil),
+            ("Claude/Partitions/*/Cache.noindex", L10n.tr("junk.label.partition", "Claude", "Cache"), true, nil),
+            ("Claude/Partitions/*/Code Cache.noindex", L10n.tr("junk.label.partition", "Claude", "Code Cache"), true, nil),
+            ("Claude/Partitions/*/GPUCache", L10n.tr("junk.label.partition", "Claude", gpuCache), true, nil),
+            ("Claude/Partitions/*/DawnGraphiteCache", L10n.tr("junk.label.partition", "Claude", dawnShaderCache), true, nil),
+            ("Claude/Partitions/*/DawnWebGPUCache", L10n.tr("junk.label.partition", "Claude", webGPUCache), true, nil),
+            ("Claude/Partitions/*/Service Worker/CacheStorage", L10n.tr("junk.label.partition", "Claude", swCache), false, swNote),
             ("Antigravity/Cache", "Antigravity · Cache", true, nil),
             ("Antigravity/Code Cache", "Antigravity · Code Cache", true, nil),
-            ("Antigravity/GraphiteDawnCache", "Antigravity · Dawn 缓存", true, nil),
-            ("Antigravity/DawnGraphiteCache", "Antigravity · Dawn 着色器缓存", true, nil),
-            ("Antigravity/DawnWebGPUCache", "Antigravity · WebGPU 缓存", true, nil),
-            ("Antigravity/GPUCache", "Antigravity · GPU 缓存", true, nil),
-            ("Antigravity/Partitions/*/Cache", "Antigravity · 分区 Cache", true, nil),
-            ("Antigravity/Partitions/*/Code Cache", "Antigravity · 分区 Code Cache", true, nil),
-            ("Antigravity/Partitions/*/GPUCache", "Antigravity · 分区 GPU 缓存", true, nil),
-            ("Antigravity/Partitions/*/DawnGraphiteCache", "Antigravity · 分区 Dawn 着色器缓存", true, nil),
-            ("Antigravity/Partitions/*/DawnWebGPUCache", "Antigravity · 分区 WebGPU 缓存", true, nil),
-            ("Antigravity/Partitions/*/Service Worker/CacheStorage", "Antigravity · 分区 Service Worker 缓存", false, "清理后部分网页需重新缓存离线资源。"),
-            ("Codex/GraphiteDawnCache", "Codex · Dawn 缓存", true, nil),
-            ("Codex/Default/GPUCache", "Codex · GPU 缓存", true, nil),
-            ("Codex/Default/DawnGraphiteCache", "Codex · Dawn 着色器缓存", true, nil),
-            ("Codex/Default/DawnWebGPUCache", "Codex · WebGPU 缓存", true, nil),
-            ("Codex/Default/Partitions/*/GPUCache", "Codex · 分区 GPU 缓存", true, nil),
-            ("Codex/Default/Partitions/*/DawnGraphiteCache", "Codex · 分区 Dawn 着色器缓存", true, nil),
-            ("Codex/Default/Partitions/*/DawnWebGPUCache", "Codex · 分区 WebGPU 缓存", true, nil),
-            ("Codex/Default/Partitions/*/Service Worker/CacheStorage", "Codex · 分区 Service Worker 缓存", false, "清理后部分网页需重新缓存离线资源。"),
-            ("Codex/codex-browser-app/GPUCache", "Codex · 浏览器 GPU 缓存", true, nil),
-            ("Codex/codex-browser-app/DawnGraphiteCache", "Codex · 浏览器 Dawn 着色器缓存", true, nil),
-            ("Codex/codex-browser-app/DawnWebGPUCache", "Codex · 浏览器 WebGPU 缓存", true, nil),
-            ("微信开发者工具/Cache", "微信开发者工具 · Cache", true, nil),
-            ("微信开发者工具/Code Cache", "微信开发者工具 · Code Cache", true, nil),
-            ("微信开发者工具/GPUCache", "微信开发者工具 · GPU 缓存", true, nil),
-            ("微信开发者工具/DawnGraphiteCache", "微信开发者工具 · Dawn 着色器缓存", true, nil),
-            ("微信开发者工具/DawnWebGPUCache", "微信开发者工具 · WebGPU 缓存", true, nil),
-            ("微信开发者工具/Partitions/*/Cache", "微信开发者工具 · 分区 Cache", true, nil),
-            ("微信开发者工具/Partitions/*/Code Cache", "微信开发者工具 · 分区 Code Cache", true, nil),
-            ("微信开发者工具/Partitions/*/GPUCache", "微信开发者工具 · 分区 GPU 缓存", true, nil),
-            ("微信开发者工具/Partitions/*/DawnGraphiteCache", "微信开发者工具 · 分区 Dawn 着色器缓存", true, nil),
-            ("微信开发者工具/Partitions/*/DawnWebGPUCache", "微信开发者工具 · 分区 WebGPU 缓存", true, nil)
+            ("Antigravity/GraphiteDawnCache", "Antigravity · \(dawnCache)", true, nil),
+            ("Antigravity/DawnGraphiteCache", "Antigravity · \(dawnShaderCache)", true, nil),
+            ("Antigravity/DawnWebGPUCache", "Antigravity · \(webGPUCache)", true, nil),
+            ("Antigravity/GPUCache", "Antigravity · \(gpuCache)", true, nil),
+            ("Antigravity/Partitions/*/Cache", L10n.tr("junk.label.partition", "Antigravity", "Cache"), true, nil),
+            ("Antigravity/Partitions/*/Code Cache", L10n.tr("junk.label.partition", "Antigravity", "Code Cache"), true, nil),
+            ("Antigravity/Partitions/*/GPUCache", L10n.tr("junk.label.partition", "Antigravity", gpuCache), true, nil),
+            ("Antigravity/Partitions/*/DawnGraphiteCache", L10n.tr("junk.label.partition", "Antigravity", dawnShaderCache), true, nil),
+            ("Antigravity/Partitions/*/DawnWebGPUCache", L10n.tr("junk.label.partition", "Antigravity", webGPUCache), true, nil),
+            ("Antigravity/Partitions/*/Service Worker/CacheStorage", L10n.tr("junk.label.partition", "Antigravity", swCache), false, swNote),
+            ("Codex/GraphiteDawnCache", "Codex · \(dawnCache)", true, nil),
+            ("Codex/Default/GPUCache", "Codex · \(gpuCache)", true, nil),
+            ("Codex/Default/DawnGraphiteCache", "Codex · \(dawnShaderCache)", true, nil),
+            ("Codex/Default/DawnWebGPUCache", "Codex · \(webGPUCache)", true, nil),
+            ("Codex/Default/Partitions/*/GPUCache", L10n.tr("junk.label.partition", "Codex", gpuCache), true, nil),
+            ("Codex/Default/Partitions/*/DawnGraphiteCache", L10n.tr("junk.label.partition", "Codex", dawnShaderCache), true, nil),
+            ("Codex/Default/Partitions/*/DawnWebGPUCache", L10n.tr("junk.label.partition", "Codex", webGPUCache), true, nil),
+            ("Codex/Default/Partitions/*/Service Worker/CacheStorage", L10n.tr("junk.label.partition", "Codex", swCache), false, swNote),
+            ("Codex/codex-browser-app/GPUCache", L10n.tr("junk.label.browser_cache", "Codex", gpuCache), true, nil),
+            ("Codex/codex-browser-app/DawnGraphiteCache", L10n.tr("junk.label.browser_cache", "Codex", dawnShaderCache), true, nil),
+            ("Codex/codex-browser-app/DawnWebGPUCache", L10n.tr("junk.label.browser_cache", "Codex", webGPUCache), true, nil),
+            ("微信开发者工具/Cache", "\(wechatName) · Cache", true, nil),
+            ("微信开发者工具/Code Cache", "\(wechatName) · Code Cache", true, nil),
+            ("微信开发者工具/GPUCache", "\(wechatName) · \(gpuCache)", true, nil),
+            ("微信开发者工具/DawnGraphiteCache", "\(wechatName) · \(dawnShaderCache)", true, nil),
+            ("微信开发者工具/DawnWebGPUCache", "\(wechatName) · \(webGPUCache)", true, nil),
+            ("微信开发者工具/Partitions/*/Cache", L10n.tr("junk.label.partition", wechatName, "Cache"), true, nil),
+            ("微信开发者工具/Partitions/*/Code Cache", L10n.tr("junk.label.partition", wechatName, "Code Cache"), true, nil),
+            ("微信开发者工具/Partitions/*/GPUCache", L10n.tr("junk.label.partition", wechatName, gpuCache), true, nil),
+            ("微信开发者工具/Partitions/*/DawnGraphiteCache", L10n.tr("junk.label.partition", wechatName, dawnShaderCache), true, nil),
+            ("微信开发者工具/Partitions/*/DawnWebGPUCache", L10n.tr("junk.label.partition", wechatName, webGPUCache), true, nil)
         ]
         for (pattern, label, selected, note) in embeddedWebCaches {
             if shouldCancel?() == true { return result }
@@ -1085,7 +1107,7 @@ struct FileTools: Sendable {
                 if shouldCancel?() == true { return result }
                 let displayLabel = embeddedPartitionLabel(for: url, under: appSupportRoot, fallback: label)
                 tracker.inspecting(displayLabel)
-                add(url, "网页缓存", selected: selected, displayName: displayLabel, note: note, to: &result, tracker: tracker)
+                add(url, .webCache, selected: selected, displayName: displayLabel, note: note, to: &result, tracker: tracker)
             }
         }
         if shouldCancel?() == true { return result }
@@ -1109,7 +1131,7 @@ struct FileTools: Sendable {
             guard stamp.isDirectory else { continue }
             if Self.containsRuntimeSocketOrPID(url) || Self.hasStagedSparkleUpdate(url) { continue }
             tracker.inspecting(name)
-            add(url, "应用缓存", selected: true, to: &result, tracker: tracker)
+            add(url, .appCache, selected: true, to: &result, tracker: tracker)
         }
         // 沙盒应用容器内的可重建缓存（跳过系统 com.apple.* 与运行时 socket 目录）
         for container in children(of: library.appendingPathComponent("Containers"), inaccessible: &result.inaccessible) {
@@ -1127,7 +1149,7 @@ struct FileTools: Sendable {
                   !Self.containsRuntimeSocketOrPID(cCache),
                   !Self.hasStagedSparkleUpdate(cCache) else { continue }
             tracker.inspecting(name)
-            add(cCache, "应用缓存", selected: true, displayName: "\(name)（容器缓存）", to: &result, tracker: tracker)
+            add(cCache, .appCache, selected: true, displayName: L10n.tr("junk.container_cache", name), to: &result, tracker: tracker)
         }
         if shouldCancel?() == true { return result }
 
@@ -1136,48 +1158,48 @@ struct FileTools: Sendable {
         for (path, label) in pipRules {
             if shouldCancel?() == true { return result }
             tracker.inspecting(label)
-            add(library.appendingPathComponent(path), "开发下载缓存", selected: true, displayName: label, to: &result, tracker: tracker)
+            add(library.appendingPathComponent(path), .devDownloadCache, selected: true, displayName: label, to: &result, tracker: tracker)
         }
         let safeDevCaches: [(String, String)] = [
             (".npm/_cacache", "npm · _cacache"),
-            (".cache/clang", "Clang 模块缓存"),
-            (".cache/fontconfig", "fontconfig 缓存"),
-            (".cache/mesa_shader_cache", "Mesa 着色器缓存"),
-            (".cache/node", "Node.js 缓存")
+            (".cache/clang", L10n.tr("junk.dev.clang")),
+            (".cache/fontconfig", L10n.tr("junk.dev.fontconfig")),
+            (".cache/mesa_shader_cache", L10n.tr("junk.dev.mesa")),
+            (".cache/node", L10n.tr("junk.dev.node"))
         ]
         for (rel, label) in safeDevCaches {
             if shouldCancel?() == true { return result }
             tracker.inspecting(label)
-            add(home.appendingPathComponent(rel), "开发下载缓存", selected: true,
+            add(home.appendingPathComponent(rel), .devDownloadCache, selected: true,
                 displayName: label, to: &result, tracker: tracker)
         }
         let optionalDevCaches: [(String, String, String)] = [
-            (".cache/uv", "uv 缓存", "uv 再次安装依赖或工具时会重新下载。"),
-            (".npm/_npx", "npx 临时包缓存", "再次通过 npx 运行命令时会重新下载。"),
-            ("Library/Caches/Homebrew/downloads", "Homebrew 下载缓存", "已安装的软件不受影响，重装对应软件时需重新下载。"),
-            ("Library/Caches/Homebrew/api", "Homebrew API 缓存", "下次运行 brew 时会自动重新获取。"),
-            ("Library/Caches/Homebrew/bootsnap", "Homebrew Bootsnap 缓存", "下次运行 brew 时会自动重建。"),
-            ("Library/Caches/org.swift.swiftpm", "SwiftPM 包缓存", "SwiftPM 再次解析依赖时会重新下载。"),
-            (".m2/repository", "Maven 本地仓库", "Maven 再次构建时会重新下载依赖。"),
-            (".gradle/daemon", "Gradle 守护进程日志", "Gradle 再次构建时会自动重建。"),
-            (".cargo/registry/cache", "Cargo 下载缓存", "Rust 再次构建时会重新下载依赖。"),
-            (".cargo/registry/src", "Cargo 源码缓存", "Rust 再次构建时会重新解包依赖。"),
-            (".pub-cache", "Dart / Flutter pub 缓存", "Flutter / Dart 再次获取依赖时会重新下载。"),
-            ("Library/pnpm/store", "pnpm 包存储缓存", "pnpm 再次安装依赖时会重新下载。"),
-            (".cache/puppeteer", "Puppeteer 浏览器缓存", "Puppeteer 下次启动时可能需要重新下载浏览器。"),
-            (".cache/huggingface", "Hugging Face 模型缓存", "再次加载对应模型时需要重新下载。"),
-            (".cache/hyperframes", "Hyperframes 缓存", "再次使用时可能需要重新生成或下载历史资源。"),
-            (".cache/magpie", "Magpie 缓存", "含 Magpie 下载的 Bun 运行时与本地状态，清理后下次启动需重新下载或重建。"),
-            (".cache/menuclock", "MenuClock 缓存", "再次使用时会自动重建。"),
-            (".cache/hermes-pycache", "Python 字节码缓存", "下次运行时会自动重新生成。")
+            (".cache/uv", L10n.tr("junk.dev.uv"), L10n.tr("junk.dev.uv.note")),
+            (".npm/_npx", L10n.tr("junk.dev.npx"), L10n.tr("junk.dev.npx.note")),
+            ("Library/Caches/Homebrew/downloads", L10n.tr("junk.dev.brew_downloads"), L10n.tr("junk.dev.brew_downloads.note")),
+            ("Library/Caches/Homebrew/api", L10n.tr("junk.dev.brew_api"), L10n.tr("junk.dev.brew_api.note")),
+            ("Library/Caches/Homebrew/bootsnap", L10n.tr("junk.dev.brew_bootsnap"), L10n.tr("junk.dev.brew_bootsnap.note")),
+            ("Library/Caches/org.swift.swiftpm", L10n.tr("junk.dev.swiftpm"), L10n.tr("junk.dev.swiftpm.note")),
+            (".m2/repository", L10n.tr("junk.dev.maven"), L10n.tr("junk.dev.maven.note")),
+            (".gradle/daemon", L10n.tr("junk.dev.gradle_daemon"), L10n.tr("junk.dev.gradle_daemon.note")),
+            (".cargo/registry/cache", L10n.tr("junk.dev.cargo_cache"), L10n.tr("junk.dev.cargo_cache.note")),
+            (".cargo/registry/src", L10n.tr("junk.dev.cargo_src"), L10n.tr("junk.dev.cargo_src.note")),
+            (".pub-cache", L10n.tr("junk.dev.pub"), L10n.tr("junk.dev.pub.note")),
+            ("Library/pnpm/store", L10n.tr("junk.dev.pnpm"), L10n.tr("junk.dev.pnpm.note")),
+            (".cache/puppeteer", L10n.tr("junk.dev.puppeteer"), L10n.tr("junk.dev.puppeteer.note")),
+            (".cache/huggingface", L10n.tr("junk.dev.huggingface"), L10n.tr("junk.dev.huggingface.note")),
+            (".cache/hyperframes", L10n.tr("junk.dev.hyperframes"), L10n.tr("junk.dev.hyperframes.note")),
+            (".cache/magpie", L10n.tr("junk.dev.magpie"), L10n.tr("junk.dev.magpie.note")),
+            (".cache/menuclock", L10n.tr("junk.dev.menuclock"), L10n.tr("junk.dev.menuclock.note")),
+            (".cache/hermes-pycache", L10n.tr("junk.dev.python_bytecode"), L10n.tr("junk.dev.python_bytecode.note"))
         ]
         for (rel, label, note) in optionalDevCaches {
             if shouldCancel?() == true { return result }
             tracker.inspecting(label)
-            add(home.appendingPathComponent(rel), "开发下载缓存", selected: false,
+            add(home.appendingPathComponent(rel), .devDownloadCache, selected: false,
                 displayName: label, note: note, to: &result, tracker: tracker)
         }
-        add(cacheRoot.appendingPathComponent("Espressif/ComponentManager"), "开发下载缓存",
+        add(cacheRoot.appendingPathComponent("Espressif/ComponentManager"), .devDownloadCache,
             selected: true, displayName: "Espressif · ComponentManager", to: &result, tracker: tracker)
         if shouldCancel?() == true { return result }
 
@@ -1195,8 +1217,8 @@ struct FileTools: Sendable {
                   name.range(of: #"^(?:[0-9]+\.[0-9][0-9.]*|build-cache-[0-9]+|modules-[0-9]+|jars-[0-9]+)$"#,
                              options: .regularExpression) != nil else { continue }
             tracker.inspecting(name)
-            add(url, "Gradle 缓存", selected: false,
-                note: "再次构建时可能重新生成文件或下载依赖。", to: &result, tracker: tracker)
+            add(url, .gradleCache, selected: false,
+                note: L10n.tr("junk.note.gradle_cache"), to: &result, tracker: tracker)
         }
         if shouldCancel?() == true { return result }
 
@@ -1206,8 +1228,8 @@ struct FileTools: Sendable {
         where url.lastPathComponent.hasPrefix("gradle-") {
             if shouldCancel?() == true { return result }
             tracker.inspecting(url.lastPathComponent)
-            add(url, "Gradle 下载", selected: false,
-                note: "以后使用这个 Gradle 版本时会重新下载。", to: &result, tracker: tracker)
+            add(url, .gradleDist, selected: false,
+                note: L10n.tr("junk.note.gradle_dist"), to: &result, tracker: tracker)
         }
         if shouldCancel?() == true { return result }
 
@@ -1220,9 +1242,9 @@ struct FileTools: Sendable {
         ] {
             if shouldCancel?() == true { return result }
             tracker.inspecting(label)
-            add(library.appendingPathComponent("Application Support/Steam/\(rel)"), "Steam 生成缓存",
+            add(library.appendingPathComponent("Application Support/Steam/\(rel)"), .steamCache,
                 selected: false, displayName: label,
-                note: "Steam 退出后可清理，游戏安装和存档不在此目录。", to: &result, tracker: tracker)
+                note: L10n.tr("junk.note.steam"), to: &result, tracker: tracker)
         }
         if shouldCancel?() == true { return result }
 
@@ -1235,7 +1257,7 @@ struct FileTools: Sendable {
             for url in children(of: root, inaccessible: &result.inaccessible)
             where diagExts.contains(url.pathExtension.lowercased()) {
                 if shouldCancel?() == true { return result }
-                add(url, "旧诊断报告", selected: isUserRoot, before: now.addingTimeInterval(-30 * day),
+                add(url, .oldDiagnostics, selected: isUserRoot, before: now.addingTimeInterval(-30 * day),
                     to: &result, tracker: tracker)
             }
         }
@@ -1259,7 +1281,7 @@ struct FileTools: Sendable {
                     isRotated = FileStamp(siblingBase)?.isDirectory == false
                 }
                 guard isRotated || underCodexDateLog else { continue }
-                add(url, "轮转日志", selected: isUserRoot, before: now.addingTimeInterval(-7 * day),
+                add(url, .rotatedLogs, selected: isUserRoot, before: now.addingTimeInterval(-7 * day),
                     to: &result, tracker: tracker)
             }
         }
@@ -1275,7 +1297,7 @@ struct FileTools: Sendable {
                 if shouldCancel?() == true { return result }
                 let label = xcodeDerivedDisplayName(for: url, derivedRoot: derived)
                 tracker.inspecting(label)
-                add(url, "Xcode 构建中间文件", selected: true, before: now.addingTimeInterval(-day),
+                add(url, .xcodeIntermediates, selected: true, before: now.addingTimeInterval(-day),
                     displayName: label, to: &result, tracker: tracker)
             }
         }
@@ -1293,8 +1315,8 @@ struct FileTools: Sendable {
                     && fm.fileExists(atPath: url.appendingPathComponent(".finalized").path)
                 guard currentLayout || oldLayout else { continue }
                 tracker.inspecting(url.lastPathComponent)
-                add(url, "Xcode 真机调试符号", selected: false,
-                    note: "再次调试对应设备时，Xcode 可能需要重新下载或拷贝。", to: &result, tracker: tracker)
+                add(url, .xcodeDeviceSupport, selected: false,
+                    note: L10n.tr("junk.note.device_support"), to: &result, tracker: tracker)
             }
         }
         if shouldCancel?() == true { return result }
@@ -1310,9 +1332,9 @@ struct FileTools: Sendable {
             guard let identifier = UUID(uuidString: device.lastPathComponent) else { continue }
             let name = plist["name"] as? String ?? device.lastPathComponent
             tracker.inspecting(name)
-            add(device, "模拟器设备", selected: false, displayName: name,
-                note: "删除会移除模拟器内的应用、存档和测试数据。",
-                simulator: identifier, blocked: state == 1 ? nil : "正在使用，关闭模拟器后可删除",
+            add(device, .simulators, selected: false, displayName: name,
+                note: L10n.tr("junk.note.simulator"),
+                simulator: identifier, blocked: state == 1 ? nil : L10n.tr("junk.blocked.simulator_in_use"),
                 to: &result, tracker: tracker)
         }
         if shouldCancel?() == true { return result }
@@ -1326,8 +1348,8 @@ struct FileTools: Sendable {
             where ["dmg", "pkg", "ipsw"].contains(url.pathExtension.lowercased()) && !unique.contains(url.path) {
                 if shouldCancel?() == true { return result }
                 tracker.inspecting(url.lastPathComponent)
-                add(url, "下载的安装文件", selected: false, before: now.addingTimeInterval(-7 * day),
-                    note: "确认这个安装文件不再需要后再选中。", to: &result, tracker: tracker)
+                add(url, .downloadedInstallers, selected: false, before: now.addingTimeInterval(-7 * day),
+                    note: L10n.tr("junk.note.installer"), to: &result, tracker: tracker)
             }
         }
         if shouldCancel?() == true { return result }
@@ -1338,9 +1360,9 @@ struct FileTools: Sendable {
             if let openFiles = openPaths() {
                 result.values = result.values.map { item in
                     guard item.blockedReason == nil, Self.isJunkItemInUse(item.id, openFiles: openFiles) else { return item }
-                    let note = item.note.map { "当前正被使用 · \($0)" } ?? "当前正被使用，退出相关应用后再清理。"
+                    let note = item.note.map { L10n.tr("junk.note.in_use_prefix", $0) } ?? L10n.tr("junk.note.in_use")
                     return FileCandidate(
-                        url: item.url, displayName: item.displayName, category: item.category,
+                        url: item.url, displayName: item.displayName, categoryID: item.categoryID, category: item.category,
                         selectedByDefault: false, bytes: item.bytes, note: note,
                         simulatorID: item.simulatorID, blockedReason: nil,
                         requiresAdministrator: item.requiresAdministrator,
@@ -1350,9 +1372,9 @@ struct FileTools: Sendable {
             } else {
                 result.values = result.values.map { item in
                     guard item.selectedByDefault else { return item }
-                    let note = item.note.map { "未能核验占用状态 · \($0)" } ?? "未能核验占用状态，请手动确认后再清理。"
+                    let note = item.note.map { L10n.tr("junk.note.unverified_prefix", $0) } ?? L10n.tr("junk.note.unverified")
                     return FileCandidate(
-                        url: item.url, displayName: item.displayName, category: item.category,
+                        url: item.url, displayName: item.displayName, categoryID: item.categoryID, category: item.category,
                         selectedByDefault: false, bytes: item.bytes, note: note,
                         simulatorID: item.simulatorID, blockedReason: item.blockedReason,
                         requiresAdministrator: item.requiresAdministrator,
@@ -1375,67 +1397,67 @@ struct FileTools: Sendable {
         if let app, let original = items.first(where: { $0.id == app.id }), moveItem == nil {
             guard isCanonical(app.url), FileStamp(app.url) == original.stamp,
                   application(at: app.url)?.identifier == app.identifier else {
-                return MoveResult(failures: ["\(app.name) · 应用位置已变化，请重新扫描"])
+                return MoveResult(failures: [L10n.tr("file.error.app_moved", app.name)])
             }
             guard openPaths() != nil else {
-                return MoveResult(failures: ["无法检查文件占用状态，已取消操作以保证安全"])
+                return MoveResult(failures: [L10n.tr("file.error.open_paths_failed")])
             }
             if permanentDelete && !canRecursivelyRemove(at: app.url) {
-                return MoveResult(failures: ["\(app.name) · 没有权限直接删除（可能是系统归属或只读目录），请改用废纸篓或在访达中处理"])
+                return MoveResult(failures: [L10n.tr("file.error.no_direct_permission", app.name)])
             }
             if let newest = original.newest {
                 var inaccessible = Set<String>()
                 let (_, currentNewest, hadError) = size(of: app.url, stamp: original.stamp, inaccessible: &inaccessible)
                 guard !hadError, inaccessible.isEmpty, currentNewest <= newest else {
-                    return MoveResult(failures: ["\(app.name) · 扫描后内容有变化"])
+                    return MoveResult(failures: [L10n.tr("file.error.changed_since_scan", app.name)])
                 }
             }
             if let error = stopUninstallHelpers(for: app) {
                 return MoveResult(failures: [error])
             }
             guard let snapshot = openPaths() else {
-                return MoveResult(failures: ["无法检查文件占用状态，已取消操作以保证安全"])
+                return MoveResult(failures: [L10n.tr("file.error.open_paths_failed")])
             }
             openFiles = snapshot
         } else if moveItem == nil {
             guard let snapshot = openPaths() else {
-                return MoveResult(failures: ["无法检查文件占用状态，已取消操作以保证安全"])
+                return MoveResult(failures: [L10n.tr("file.error.open_paths_failed")])
             }
             openFiles = snapshot
         } else {
             openFiles = []
         }
         let orderedItems: [FileCandidate] = uninstallingOrAppItemsFirst(items, uninstalling: app)
-        let lemonInstalled = orderedItems.contains { $0.category == "Lemon 卸载残留" } && !canCleanLemonPackets()
+        let lemonInstalled = orderedItems.contains { $0.categoryID == .lemonResidue } && !canCleanLemonPackets()
         for item in orderedItems {
             if let blocked = item.blockedReason {
                 result.failures.append("\(item.displayName) · \(blocked)")
                 continue
             }
-            if item.category == "Lemon 卸载残留", lemonInstalled {
-                result.failures.append("\(item.displayName) · 已发现 Lemon 安装，请重新扫描")
+            if item.categoryID == .lemonResidue, lemonInstalled {
+                result.failures.append(L10n.tr("file.error.lemon_installed", item.displayName))
                 continue
             }
             let inUse = (app == nil)
                 ? Self.isJunkItemInUse(item.id, openFiles: openFiles)
                 : Self.isPathInUse(item.id, openFiles: openFiles)
             guard isCanonical(item.url), FileStamp(item.url) == item.stamp, !inUse else {
-                result.failures.append("\(item.displayName) · 路径已变化或正在使用")
-                if item.category == "应用程序" { return result }
+                result.failures.append(L10n.tr("file.error.path_changed_or_in_use", item.displayName))
+                if item.categoryID == .application { return result }
                 continue
             }
             if let newest = item.newest {
                 var inaccessible = Set<String>()
                 let (_, currentNewest, hadError) = size(of: item.url, stamp: item.stamp, inaccessible: &inaccessible)
                 guard !hadError, inaccessible.isEmpty, currentNewest <= newest else {
-                    result.failures.append("\(item.displayName) · 扫描后内容有变化")
-                    if item.category == "应用程序" { return result }
+                    result.failures.append(L10n.tr("file.error.changed_since_scan", item.displayName))
+                    if item.categoryID == .application { return result }
                     continue
                 }
             }
             if let original = item.original {
                 guard isCanonical(original), sameContent(item.url, original) else {
-                    result.failures.append("\(item.displayName) · 找不到内容相同的原件")
+                    result.failures.append(L10n.tr("file.error.original_missing", item.displayName))
                     continue
                 }
             }
@@ -1452,8 +1474,8 @@ struct FileTools: Sendable {
                     continue
                 } else if permanentDelete {
                     guard canRecursivelyRemove(at: item.url) else {
-                        result.failures.append("\(item.displayName) · 没有权限直接删除（可能是系统归属或只读目录），请改用废纸篓或在访达中处理")
-                        if item.category == "应用程序" { return result }
+                        result.failures.append(L10n.tr("file.error.no_direct_permission", item.displayName))
+                        if item.categoryID == .application { return result }
                         continue
                     }
                     try fm.removeItem(at: item.url)
@@ -1466,7 +1488,7 @@ struct FileTools: Sendable {
             } catch {
                 let message = Self.removalErrorMessage(error, permanentDelete: permanentDelete)
                 result.failures.append("\(item.displayName) · \(message)")
-                if item.category == "应用程序" { return result }
+                if item.categoryID == .application { return result }
             }
         }
         return result
@@ -1475,17 +1497,17 @@ struct FileTools: Sendable {
     private static func removalErrorMessage(_ error: Error, permanentDelete: Bool) -> String {
         let nsError = error as NSError
         if nsError.domain == NSCocoaErrorDomain && nsError.code == NSFileWriteNoPermissionError {
-            return permanentDelete ? "没有权限删除，请在访达中处理" : "没有权限移到废纸篓，请在访达中处理"
+            return permanentDelete ? L10n.tr("file.error.no_delete_permission") : L10n.tr("file.error.no_trash_permission")
         }
         if nsError.domain == NSPOSIXErrorDomain && (nsError.code == Int(EACCES) || nsError.code == Int(EPERM)) {
-            return permanentDelete ? "没有权限删除，请在访达中处理" : "没有权限移到废纸篓，请在访达中处理"
+            return permanentDelete ? L10n.tr("file.error.no_delete_permission") : L10n.tr("file.error.no_trash_permission")
         }
         return error.localizedDescription
     }
 
     private func uninstallingOrAppItemsFirst(_ items: [FileCandidate], uninstalling app: InstalledApp?) -> [FileCandidate] {
         guard app != nil else { return items }
-        return items.filter { $0.category == "应用程序" } + items.filter { $0.category != "应用程序" }
+        return items.filter { $0.categoryID == .application } + items.filter { $0.categoryID != .application }
     }
 
     private func stopUninstallHelpers(for app: InstalledApp) -> String? {
@@ -1498,10 +1520,10 @@ struct FileTools: Sendable {
             let service = "\(domain)/\(agent.label)"
             guard let job = launchctl(["print", service]), job.0 == 0 else { continue }
             guard Self.launchctlJobMatches(output: job.1, plistPath: agent.url.path, program: agent.program) else {
-                return "\(agent.label) · 当前后台服务与磁盘上的启动项不一致"
+                return L10n.tr("file.error.launchd_mismatch", agent.label)
             }
             if launchctl(["bootout", service])?.0 != 0, launchctl(["print", service])?.0 == 0 {
-                return "\(agent.label) · 无法停止后台服务"
+                return L10n.tr("file.error.launchd_stop_failed", agent.label)
             }
         }
         let executables = Set(helpers.compactMap { $0.executableURL.map { Self.normalizedMatchPath($0.path) } })
@@ -1521,7 +1543,7 @@ struct FileTools: Sendable {
             if runningHelpers(executables).isEmpty { return nil }
             Thread.sleep(forTimeInterval: 0.1)
         }
-        return "\(app.name) · 后台组件仍在运行"
+        return L10n.tr("file.error.helper_running", app.name)
     }
 
     static func launchctlJobMatches(output: String, plistPath: String, program: String) -> Bool {
@@ -1572,7 +1594,7 @@ struct FileTools: Sendable {
         return (process.terminationStatus, String(decoding: data, as: UTF8.self))
     }
 
-    private func add(_ url: URL, _ category: String, selected: Bool = true,
+    private func add(_ url: URL, _ category: ScanCategory, selected: Bool = true,
                      before cutoff: Date? = nil, displayName: String? = nil,
                      note: String? = nil, original: URL? = nil,
                      simulator: UUID? = nil, blocked: String? = nil,
@@ -1592,7 +1614,7 @@ struct FileTools: Sendable {
         guard !hadError, unreadable.isEmpty, cutoff.map({ newest < $0 }) ?? true,
               bytes > 0 || includeEmpty else { return }
         let candidate = FileCandidate(url: url, displayName: displayName ?? url.lastPathComponent,
-                                      category: category, selectedByDefault: selected,
+                                      categoryID: category, category: category.title, selectedByDefault: selected,
                                       bytes: bytes, note: note, simulatorID: simulator, blockedReason: blocked,
                                       requiresAdministrator: administrator,
                                       stamp: stamp, original: original,
@@ -1614,7 +1636,7 @@ struct FileTools: Sendable {
             return "Chrome · \(parts[2]) \(parts[3])"
         }
         if parts.count == 2, parts[0] == "Google", parts[1] == "Chrome-headless" {
-            return "Chrome Headless · 临时缓存"
+            return L10n.tr("junk.chrome_headless")
         }
         if parts.count == 4, parts[0] == "Firefox", parts[1] == "Profiles" {
             return "Firefox · \(parts[2]) \(parts[3])"
@@ -1638,11 +1660,11 @@ struct FileTools: Sendable {
         let parts = relativeComponents(of: url, under: root)
         if parts.count >= 4, parts[0] == "Google", parts[1] == "Chrome" {
             if parts.count >= 5, parts[3] == "Service Worker" {
-                return "Chrome · \(parts[2]) Service Worker 缓存"
+                return "Chrome · \(parts[2]) \(L10n.tr("junk.suffix.sw"))"
             }
-            if parts[3] == "GPUCache" { return "Chrome · \(parts[2]) GPU 缓存" }
-            if parts[3] == "DawnWebGPUCache" { return "Chrome · \(parts[2]) WebGPU 缓存" }
-            if parts[3] == "DawnGraphiteCache" { return "Chrome · \(parts[2]) Dawn 着色器缓存" }
+            if parts[3] == "GPUCache" { return "Chrome · \(parts[2]) \(L10n.tr("junk.suffix.gpu"))" }
+            if parts[3] == "DawnWebGPUCache" { return "Chrome · \(parts[2]) \(L10n.tr("junk.suffix.webgpu"))" }
+            if parts[3] == "DawnGraphiteCache" { return "Chrome · \(parts[2]) \(L10n.tr("junk.suffix.dawn_shader"))" }
         }
         let partIndex: Int
         if parts.count >= 4, parts[1] == "Partitions" {
@@ -1652,18 +1674,18 @@ struct FileTools: Sendable {
         } else {
             return fallback
         }
-        let appName = parts[0]
+        let appName = parts[0] == "微信开发者工具" ? L10n.tr("junk.app.wechat_devtools") : parts[0]
         let partition = parts[partIndex + 1]
         let leafName = parts[partIndex + 2]
         let leaf: String
         if parts.count >= partIndex + 4, leafName == "Service Worker" {
-            leaf = "Service Worker 缓存"
+            leaf = L10n.tr("junk.suffix.sw")
         } else if leafName == "GPUCache" {
-            leaf = "GPU 缓存"
+            leaf = L10n.tr("junk.suffix.gpu")
         } else if leafName == "DawnGraphiteCache" {
-            leaf = "Dawn 着色器缓存"
+            leaf = L10n.tr("junk.suffix.dawn_shader")
         } else if leafName == "DawnWebGPUCache" {
-            leaf = "WebGPU 缓存"
+            leaf = L10n.tr("junk.suffix.webgpu")
         } else if leafName.hasPrefix("Code Cache") {
             leaf = "Code Cache"
         } else {
@@ -1693,11 +1715,11 @@ struct FileTools: Sendable {
         for name in lemonPackets {
             let url = preferences.appendingPathComponent(name)
             guard let stamp = FileStamp(url), !stamp.isDirectory, stamp.size == 0, stamp.owner == getuid() else { continue }
-            add(url, "Lemon 卸载残留", selected: true, includeEmpty: true, to: &result, tracker: tracker)
+            add(url, .lemonResidue, selected: true, includeEmpty: true, to: &result, tracker: tracker)
         }
         if systemLibrary.path == "/Library", let stamp = FileStamp(systemPacket),
            !stamp.isDirectory, stamp.size == 0, stamp.owner == 0 {
-            add(systemPacket, "Lemon 卸载残留", selected: false, note: "需管理员授权，移到系统恢复目录。",
+            add(systemPacket, .lemonResidue, selected: false, note: L10n.tr("junk.note.lemon_admin"),
                 includeEmpty: true, administrator: true, to: &result, tracker: tracker)
         }
     }
@@ -1738,7 +1760,7 @@ struct FileTools: Sendable {
         task.waitUntilExit()
         let result = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
         guard task.terminationStatus == 0, result.hasPrefix("/private/var/tmp/serein-lemon.") else {
-            let message = result.contains("(-128)") ? "已取消管理员授权" : "系统未能归档这个残留文件"
+            let message = result.contains("(-128)") ? L10n.tr("file.error.admin_cancelled") : L10n.tr("file.error.archive_failed")
             throw NSError(domain: "Serein", code: 1, userInfo: [NSLocalizedDescriptionKey: message])
         }
         return result
@@ -1751,7 +1773,7 @@ struct FileTools: Sendable {
               let data = try? Data(contentsOf: url.appendingPathComponent("device.plist")),
               let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
               plist["state"] as? Int == 1 else {
-            throw NSError(domain: "Serein", code: 1, userInfo: [NSLocalizedDescriptionKey: "模拟器已启动或位置发生变化"])
+            throw NSError(domain: "Serein", code: 1, userInfo: [NSLocalizedDescriptionKey: L10n.tr("file.error.simulator_changed")])
         }
         let process = Process()
         let errors = Pipe()
@@ -1765,7 +1787,7 @@ struct FileTools: Sendable {
         guard process.terminationStatus == 0, !fm.fileExists(atPath: url.path) else {
             let explanation = String(decoding: dataError, as: UTF8.self).split(separator: "\n").last
             throw NSError(domain: "Serein", code: 2, userInfo: [
-                NSLocalizedDescriptionKey: explanation.map(String.init) ?? "Xcode 未能删除模拟器"
+                NSLocalizedDescriptionKey: explanation.map(String.init) ?? L10n.tr("file.error.simulator_delete_failed")
             ])
         }
     }
@@ -1927,7 +1949,7 @@ struct FileTools: Sendable {
             let original = downloads.appendingPathComponent(originalName).appendingPathExtension(url.pathExtension)
             guard isCanonical(original), sameContent(url, original) else { continue }
             tracker?.inspecting(url.lastPathComponent)
-            add(url, "重复安装包", selected: true, note: "已核对内容，保留 \(original.lastPathComponent)。", original: original,
+            add(url, .duplicateInstallers, selected: true, note: L10n.tr("junk.note.duplicate_installer", original.lastPathComponent), original: original,
                 to: &result, tracker: tracker)
         }
     }

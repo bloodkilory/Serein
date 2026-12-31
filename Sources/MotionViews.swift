@@ -77,37 +77,46 @@ extension MeterTone {
 /// 扫描与卸载分类共用同一套语义图标和分段色板。
 enum CategoryVisual {
     static func icon(for category: String) -> String {
+        if let resolved = ScanCategory.resolve(category) {
+            return icon(for: resolved)
+        }
+        if category == L10n.tr("stage.uninstall.caches_logs") { return "square.stack.3d.up" }
+        if category == L10n.tr("stage.uninstall.data_containers") { return "archivebox" }
+        if category == L10n.tr("stage.uninstall.launch_items") { return "bolt.circle" }
+        return "doc"
+    }
+
+    static func icon(for category: ScanCategory) -> String {
         switch category {
-        case "网页缓存": "globe"
-        case "应用缓存": "square.stack.3d.up"
-        case "开发下载缓存": "shippingbox"
-        case "Gradle 缓存": "hammer"
-        case "Gradle 下载": "arrow.down.circle"
-        case "Steam 生成缓存": "gamecontroller"
-        case "旧诊断报告": "waveform.path.ecg"
-        case "轮转日志": "doc.text"
-        case "Xcode 构建中间文件": "wrench.and.screwdriver"
-        case "Xcode 真机调试符号": "cpu"
-        case "模拟器设备": "iphone"
-        case "重复安装包": "doc.on.doc"
-        case "下载的安装文件": "arrow.down.doc"
-        case "Lemon 卸载残留": "trash.slash"
-        case "应用程序": "app.badge"
-        case "应用日志": "doc.plaintext"
-        case "窗口状态": "macwindow"
-        case "偏好设置": "slider.horizontal.3"
-        case "应用数据": "folder"
-        case "应用网站数据": "network"
-        case "应用容器": "archivebox"
-        case "应用启动项": "bolt.circle"
-        default: "doc"
+        case .webCache: "globe"
+        case .appCache: "square.stack.3d.up"
+        case .devDownloadCache: "shippingbox"
+        case .gradleCache: "hammer"
+        case .gradleDist: "arrow.down.circle"
+        case .steamCache: "gamecontroller"
+        case .oldDiagnostics: "waveform.path.ecg"
+        case .rotatedLogs: "doc.text"
+        case .xcodeIntermediates: "wrench.and.screwdriver"
+        case .xcodeDeviceSupport: "cpu"
+        case .simulators: "iphone"
+        case .duplicateInstallers: "doc.on.doc"
+        case .downloadedInstallers: "arrow.down.doc"
+        case .lemonResidue: "trash.slash"
+        case .application: "app.badge"
+        case .appLogs: "doc.plaintext"
+        case .windowState: "macwindow"
+        case .preferences: "slider.horizontal.3"
+        case .appData: "folder"
+        case .appWebData: "network"
+        case .appContainers: "archivebox"
+        case .appLaunchItems: "bolt.circle"
         }
     }
 
     static func itemIcon(for item: FileCandidate) -> String {
         if item.simulatorID != nil { return "iphone" }
         if item.requiresAdministrator { return "lock.doc" }
-        return icon(for: item.category)
+        return icon(for: item.categoryID)
     }
 
     static func segmentColor(index: Int, isOther: Bool, dark: Bool) -> Color {
@@ -121,13 +130,18 @@ enum CategoryVisual {
     }
 
     static func stableColor(for category: String, dark: Bool) -> Color? {
+        guard let resolved = ScanCategory.resolve(category) else { return nil }
+        return stableColor(for: resolved, dark: dark)
+    }
+
+    static func stableColor(for category: ScanCategory, dark: Bool) -> Color? {
         switch category {
-        case "模拟器设备": return MeterTone.toneColor(.critical)
-        case "Lemon 卸载残留": return MeterTone.toneColor(.warning)
-        case "应用程序", "Gradle 缓存", "Gradle 下载": return segmentColor(index: 0, isOther: false, dark: dark)
-        case "Xcode 真机调试符号", "应用缓存", "Steam 生成缓存": return segmentColor(index: 1, isOther: false, dark: dark)
-        case "开发下载缓存", "Xcode 构建中间文件", "应用数据": return segmentColor(index: 2, isOther: false, dark: dark)
-        case "网页缓存", "应用容器", "轮转日志", "旧诊断报告", "下载的安装文件", "重复安装包": return segmentColor(index: 3, isOther: false, dark: dark)
+        case .simulators: return MeterTone.toneColor(.critical)
+        case .lemonResidue: return MeterTone.toneColor(.warning)
+        case .application, .gradleCache, .gradleDist: return segmentColor(index: 0, isOther: false, dark: dark)
+        case .xcodeDeviceSupport, .appCache, .steamCache: return segmentColor(index: 1, isOther: false, dark: dark)
+        case .devDownloadCache, .xcodeIntermediates, .appData: return segmentColor(index: 2, isOther: false, dark: dark)
+        case .webCache, .appContainers, .rotatedLogs, .oldDiagnostics, .downloadedInstallers, .duplicateInstallers: return segmentColor(index: 3, isOther: false, dark: dark)
         default: return nil
         }
     }
@@ -138,8 +152,10 @@ enum CategoryVisual {
     }
 
     static func color(for category: String, in segments: [StorageSegment], dark: Bool) -> Color? {
-        if category == "模拟器设备" { return MeterTone.toneColor(.critical) }
-        if category == "Lemon 卸载残留" { return MeterTone.toneColor(.warning) }
+        if let resolved = ScanCategory.resolve(category) {
+            if resolved == .simulators { return MeterTone.toneColor(.critical) }
+            if resolved == .lemonResidue { return MeterTone.toneColor(.warning) }
+        }
         guard let index = segments.firstIndex(where: { !$0.isOther && $0.category == category }) else {
             return nil
         }
@@ -288,7 +304,7 @@ struct AccentSwitchToggleStyle: ToggleStyle {
                 .contentShape(Capsule())
             }
             .buttonStyle(.plain)
-            .accessibilityValue(configuration.isOn ? "已开启" : "已关闭")
+            .accessibilityValue(configuration.isOn ? L10n.tr("common.toggle.on") : L10n.tr("common.toggle.off"))
             .sereinToggleTrait()
         }
         .accessibilityElement(children: .combine)
@@ -595,7 +611,7 @@ struct TriStateCheckbox: View {
             }
         }
         .accessibilityLabel(label)
-        .accessibilityValue(state == .on ? "已选中" : state == .mixed ? "部分选中" : "未选中")
+        .accessibilityValue(state == .on ? L10n.tr("common.checkbox.on") : state == .mixed ? L10n.tr("common.checkbox.mixed") : L10n.tr("common.checkbox.off"))
     }
 
     private func triggerBounce(withRipple: Bool) {
@@ -829,7 +845,7 @@ struct DiskRadarScannerView: View {
 
     var body: some View {
         let dark = colorScheme == .dark
-        let currentStage = progress?.stage ?? "准备检索目录"
+        let currentStage = progress?.stage ?? L10n.tr("radar.preparing")
         let stageIndex = progress?.stageIndex ?? 1
         let totalStages = max(1, progress?.totalStages ?? 12)
         let targetFraction = max(0.06, Double(max(0, stageIndex - 1)) / Double(totalStages))
@@ -1043,7 +1059,7 @@ struct DiskRadarScannerView: View {
 
                 Group {
                     if topCategories.isEmpty {
-                        Text("等待枚举磁盘目录…")
+                        Text(L10n.tr("radar.waiting_dirs"))
                             .font(.system(size: 10.5))
                             .foregroundStyle(Color.sereinSecondary)
                     } else {
@@ -1059,7 +1075,7 @@ struct DiskRadarScannerView: View {
                 .animation(MotionFeedback.snappy, value: topCategories.map(\.category))
             }
 
-            Button("取消扫描", action: onCancel)
+            Button(L10n.tr("radar.cancel"), action: onCancel)
                 .buttonStyle(SubtlePillButtonStyle())
                 .padding(.top, 2)
         }
@@ -1089,21 +1105,21 @@ struct DiskRadarScannerView: View {
     private func stageLabel(_ currentStage: String) -> String {
         switch mode {
         case .junk:
-            return "正在检索 · \(currentStage)"
+            return L10n.tr("radar.stage.junk", currentStage)
         case let .uninstall(_, name):
-            return "分析 \(name) · \(currentStage)"
+            return L10n.tr("radar.stage.uninstall", name, currentStage)
         }
     }
 
     private var tickerText: String {
         if let latest = progress?.latestLabel, !latest.isEmpty {
-            return "正在核对：\(latest)"
+            return L10n.tr("radar.ticker.checking", latest)
         }
         switch mode {
         case .junk:
-            return "正在核对文件大小和归属"
+            return L10n.tr("radar.ticker.junk_default")
         case .uninstall:
-            return "正在定位签名组件、缓存与启动项"
+            return L10n.tr("radar.ticker.uninstall_default")
         }
     }
 
@@ -1144,19 +1160,7 @@ struct DiskRadarScannerView: View {
     }
 
     private func shortCategoryName(_ name: String) -> String {
-        switch name {
-        case "Xcode 构建中间文件": "Xcode 构建"
-        case "Xcode 真机调试符号": "调试符号"
-        case "模拟器设备": "模拟器"
-        case "Gradle 缓存": "Gradle"
-        case "Gradle 下载": "Gradle 包"
-        case "旧诊断报告": "诊断报告"
-        case "Steam 生成缓存": "Steam 缓存"
-        case "开发下载缓存": "开发缓存"
-        case "下载的安装文件": "安装包"
-        case "Lemon 卸载残留": "卸载残留"
-        default: name
-        }
+        ScanCategory.resolve(name)?.shortTitle ?? name
     }
 
     private static func positiveAngleDiff(sweep: Double, target: Double) -> Double {
@@ -1277,8 +1281,8 @@ struct HoldToDeleteButton: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
-        .accessibilityValue(progress > 0 ? "\(Int((progress * 100).rounded()))%" : "未开始")
-        .accessibilityHint("按住 \(String(format: "%.1f", duration)) 秒以确认永久删除")
+        .accessibilityValue(progress > 0 ? "\(Int((progress * 100).rounded()))%" : L10n.tr("hold.not_started"))
+        .accessibilityHint(L10n.tr("hold.accessibility_hint", duration))
         .accessibilityAddTraits(.isButton)
         .accessibilityAction {
             guard !disabled, !committed else { return }
@@ -1487,7 +1491,7 @@ struct StorageSegment: Identifiable, Equatable {
             let restTotal = rest.reduce(Int64(0)) { $0 + $1.1 }
             let restPicked = rest.reduce(Int64(0)) { $0 + $1.2 }
             if restTotal > 0 {
-                result.append(StorageSegment(id: "__other__", category: "其他",
+                result.append(StorageSegment(id: "__other__", category: L10n.tr("common.other"),
                                              bytes: restTotal, selectedBytes: restPicked, isOther: true))
             }
         }
@@ -1571,7 +1575,7 @@ struct StorageBreakdownBar: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(seg.category) \(formatBytes(seg.bytes))")
                     .accessibilityAddTraits(seg.isOther ? [] : .isButton)
-                    .accessibilityHint(seg.isOther ? "" : "展开该分类")
+                    .accessibilityHint(seg.isOther ? "" : L10n.tr("bar.expand_hint"))
                     .accessibilityAction {
                         guard !seg.isOther else { return }
                         onSelectCategory(seg.category)
@@ -1618,7 +1622,7 @@ struct StorageBreakdownBar: View {
                     Text(seg.category).font(.system(size: 11, weight: .semibold))
                     Text(formatBytes(seg.bytes)).font(.system(size: 11)).monospacedDigit().foregroundStyle(Color.sereinSecondary)
                     if seg.selectedBytes > 0 {
-                        Text("· 已选 \(formatBytes(seg.selectedBytes))")
+                        Text(L10n.tr("bar.selected_amount", formatBytes(seg.selectedBytes)))
                             .font(.system(size: 10, weight: .medium)).monospacedDigit()
                             .foregroundStyle(color)
                     }
@@ -1921,9 +1925,9 @@ struct DropCollectorOverlay: View {
                                 .scaleEffect(MotionFeedback.reduceMotion ? 1 : 1.06)
                         }
                         VStack(spacing: 4) {
-                            Text("松手分析关联文件")
+                            Text(L10n.tr("drop.title"))
                                 .font(.system(size: 14, weight: .semibold))
-                            Text("支持将任意 .app 拖入面板检查残留")
+                            Text(L10n.tr("drop.subtitle"))
                                 .font(.system(size: 11))
                                 .foregroundStyle(Color.sereinSecondary)
                         }

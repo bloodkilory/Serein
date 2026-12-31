@@ -20,7 +20,8 @@
   </a>
   <img alt="系统要求" src="https://img.shields.io/badge/macOS-13.0%2B-333333?style=flat-square&logo=apple&logoColor=white">
   <img alt="架构支持" src="https://img.shields.io/badge/Arch-arm64%20%7C%20x86__64-D9541F?style=flat-square">
-  <img alt="技术栈" src="https://img.shields.io/badge/SwiftUI%20%2B%20AppKit-原生构建-24292F?style=flat-square">
+  <img alt="语言支持" src="https://img.shields.io/badge/Language-中文%20%7C%20English-0284C7?style=flat-square">
+  <img alt="Apple 公证" src="https://img.shields.io/badge/Apple-Notarized-16A34A?style=flat-square">
   <a href="LICENSE">
     <img alt="MIT License" src="https://img.shields.io/badge/License-MIT-8B5CF6?style=flat-square">
   </a>
@@ -39,12 +40,12 @@
 </div>
 
 <p align="center">
-  <img alt="Serein v0.2.0 总览预览" src="docs/assets/og-preview.png" width="100%">
+  <img alt="Serein v0.3.0 总览预览" src="docs/assets/og-preview.png" width="100%">
 </p>
 
-**Serein** 是一款常驻 macOS 菜单栏的**免费开源（MIT）**原生轻量化系统维护工具，采用 SwiftUI + AppKit 构建，零 Electron、无遥测追踪。将**启动盘与物理内存实时仪表、清理内存、强力卸载、垃圾清理**与**原生 `VisibleCC` 状态栏图标隐藏**收敛在同一个安静克制的弹窗内，收起即释放视图与图标缓存。
+**Serein** 是一款常驻 macOS 菜单栏的**免费开源（MIT）**原生轻量化系统维护工具，采用 SwiftUI + AppKit 构建，零 Electron、无遥测追踪，支持**简体中文 / English 双语界面**。将**启动盘与物理内存实时仪表、清理内存、强力卸载、垃圾清理**与**原生 `VisibleCC` 状态栏图标隐藏**收敛在同一个安静克制的弹窗内，收起即释放视图与图标缓存。
 
-**v0.2.0 更新亮点**：新增**状态栏隐藏**（写入 macOS 原生 `VisibleCC` 偏好、支持一键重启立即生效与退出守护）、完成 **Apple HIG（2026 版）** 全面整改（材质通透度、增强对比度/减少透明度、无障碍语义、`≥ 10 pt` 徽章字号、统一连续圆角与 macOS 26+ 滚动边缘过渡），发布包改用 **Developer ID Application** 证书（Hardened Runtime + 时间戳）签名。[下载 v0.2.0 安装包](https://github.com/bloodkilory/Serein/releases/latest) · [访问官方主页](https://bloodkilory.github.io/Serein/) · [English README](README.en.md)
+**v0.3.0 更新亮点**：补齐完整**原生英文界面**（标准 `en.lproj` + `zh-Hans.lproj`，跟随 macOS 系统与单应用语言设置，非简体中文自动显示英文）、优化概览卡片内存占比紧凑格式以杜绝窄宽截断、补齐英文版实机截图与英文主页预览图，并通过 **Apple Developer ID 签名与公证（Notarized）**，首次打开免拦截。[下载 v0.3.0 安装包](https://github.com/bloodkilory/Serein/releases/latest) · [访问官方主页](https://bloodkilory.github.io/Serein/) · [English README](README.en.md)
 
 ## 菜单栏实时状态
 
@@ -59,10 +60,10 @@
 
 ## 界面预览
 
-### v0.2.0 首页真机实拍（macOS 27.2.1）
+### v0.3.0 首页真机实拍（中文界面）
 
 <p align="center">
-  <img alt="Serein v0.2.0 macOS 27.2.1 首页总览真机实拍" src="docs/assets/overview-live.png" width="380">
+  <img alt="Serein v0.3.0 首页总览真机实拍" src="docs/assets/overview-live.png" width="380">
 </p>
 
 ### 三大核心面板（示例数据）
@@ -87,7 +88,7 @@
   </tr>
 </table>
 
-> 以上功能面板截图使用示例数据渲染，不包含真实本机路径与隐私信息。
+> 以上功能面板截图使用示例数据渲染，不包含真实本机路径与隐私信息。英文界面预览见 [English README](README.en.md) 与 [English Website](https://bloodkilory.github.io/Serein/en/)。
 
 ## 核心功能
 
@@ -108,6 +109,7 @@
 | 开发者与缓存垃圾清理 | 流式扫描 + 实际分配块统计 + 安全推荐 | 基础大文件提示 | 常伴随重型后台守护进程 |
 | 强力卸载与残留归属 | **拖入 `.app` 自动关联并跳过共享组件** | 仅删除应用本体 | 多数支持 |
 | 原生状态栏图标隐藏 | **原生 `VisibleCC` 写入 + 退出守护** | 仅系统设置逐个开关（部分） | 需单独购买菜单栏管理工具 |
+| 界面语言 | **原生中英双语（跟随系统与单应用设置）** | 多语言内置 | 多数支持 |
 
 ## 安全与准确性
 
@@ -116,42 +118,46 @@
 - **执行前二次复核**：清理或卸载前重新核对文件身份、修改时间、目录权限与进程占用，防止误删刚变化或正在使用的文件。
 - **受保护目录安全跳过**：遇到无权访问的目录不会报错中断，而是在页脚提供「未检查」路径列表，方便查看与拷贝，并附带可拖动 `.app` 图标的置顶授权引导浮窗。
 
+## 语言设置
+
+Serein 内置标准 macOS `zh-Hans.lproj` 与 `en.lproj` 本地化资源：
+
+- 系统语言为简体中文时自动显示中文，其余语言默认显示英文。
+- 如需为 Serein 单独指定显示语言，可在 **系统设置 → 通用 → 语言与地区 → 应用程序** 中添加 Serein 并切换。
+
 ## 下载与安装
 
-1. 前往 [Releases](https://github.com/bloodkilory/Serein/releases/latest) 下载 `Serein-0.2.0-macOS-universal.dmg`（支持 Apple Silicon 与 Intel 通用架构，要求 macOS 13.0 及以上）。
-2. 打开 `.dmg`，将 `Serein.app` 拖入「应用程序」文件夹。
+1. 前往 [Releases](https://github.com/bloodkilory/Serein/releases/latest) 下载 `Serein-0.3.0-macOS-universal.dmg`（约 7.9 MB，支持 Apple Silicon 与 Intel 通用架构，要求 macOS 13.0 及以上）。
+2. 打开 `.dmg`，将 `Serein.app` 拖入「应用程序」文件夹，直接打开即可使用（已通过 Apple Developer ID 签名与公证）。
 3. 可选：校验安装包完整性（对照同版本 `SHA256SUMS.txt`）：
 
 ```sh
-shasum -a 256 ~/Downloads/Serein-0.2.0-macOS-universal.dmg
-# 91e87923cad25f2691fbc144a91875a662ac5a2904c361a627aa930c56592e8c
+shasum -a 256 ~/Downloads/Serein-0.3.0-macOS-universal.dmg
+# df43e76b6ffdb38bab846eae46b9f11050b4c979791fbfe4a380598d8f5391ec
 ```
-
-> 当前公开版本使用 `Developer ID Application` 证书（Hardened Runtime + 时间戳）签名，但尚未经过 Apple 公证。首次打开若被系统拦截，请在「访达」中右键应用选择「打开」，或在终端执行：
->
-> ```sh
-> xattr -dr com.apple.quarantine /Applications/Serein.app
-> ```
 
 可按需在「系统设置 → 隐私与安全性」中授予「完全磁盘访问权限」（扫描更多受保护目录）与「辅助功能」（补扫实时菜单栏折叠区）。
 
 ## 本地检查与构建
 
 ```sh
-# 运行核心逻辑检查
+# 运行核心逻辑与双语本地化检查
 ./scripts/check.sh
 
 # 构建当前架构的 build/Serein.app（最低系统版本 macOS 13.0，自动选用本机稳定签名证书）
 ./scripts/build.sh
+
+# 构建通用架构（arm64 + x86_64）签名与公证发布版 DMG
+./scripts/package_release_dmg.sh 0.3.0
 ```
 
 ## 目录结构
 
-- `Sources/`：SwiftUI 面板、AppKit 状态栏绘图、文件扫描/卸载、系统监控、状态栏隐藏与权限引导浮窗
-- `Tests/`：`CoreChecks.swift` 核心逻辑校验脚本
-- `Resources/`：应用图标资源（`AppIcon.icon` 分层图标与 `AppIcon.icns`）
-- `scripts/`：检查、构建与图标生成脚本（`generate_icon.swift`）
-- `docs/`：双语官方主页（GitHub Pages）、设计记录、审查报告、推广物料及视觉素材（`docs/assets/`）
+- `Sources/`：SwiftUI 面板、AppKit 状态栏绘图、双语本地化（`Localization.swift`）、文件扫描/卸载、系统监控、状态栏隐藏与权限引导浮窗
+- `Tests/`：`CoreChecks.swift` 核心逻辑与双语本地化校验脚本
+- `Resources/`：应用图标资源（`AppIcon.icon` 分层图标与 `AppIcon.icns`）以及 `en.lproj` / `zh-Hans.lproj` 本地化字符串表
+- `scripts/`：检查、构建、通用版 DMG 打包公证与图标生成脚本
+- `docs/`：双语官方主页（GitHub Pages）、设计记录、审查报告、推广物料及中英文视觉素材（`docs/assets/`）
 
 ## 更新动态
 

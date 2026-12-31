@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Serein — 轻量原生 macOS 菜单栏监控、内存清理、强力卸载、垃圾清理与状态栏隐藏工具</title>
-  <meta name="description" content="Serein 是一款采用 SwiftUI + AppKit 原生打造的轻量 macOS 菜单栏工具：49 pt 实时磁盘容量环与十格内存条、管理员授权清理内存、强力卸载（含残留归属识别）、安全垃圾清理、以及原生 VisibleCC 状态栏图标隐藏。兼容 Apple Silicon 与 Intel。">
+  <meta name="description" content="Serein 是一款采用 SwiftUI + AppKit 原生打造的轻量 macOS 菜单栏工具：支持中英双语与 Apple 公证，集成 49 pt 实时磁盘容量环与十格内存条、管理员授权清理内存、强力卸载（含残留归属识别）、安全垃圾清理与原生 VisibleCC 状态栏图标隐藏。兼容 Apple Silicon 与 Intel。">
   <meta name="robots" content="index,follow">
   <meta name="google-site-verification" content="henlv9jiIny6wpVTFhJEP964qOBI176NJPRI8Uti5VU">
   <meta name="theme-color" content="#f4f2ee" media="(prefers-color-scheme: light)">
@@ -22,16 +22,16 @@
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="Serein — 轻量原生 macOS 菜单栏监控、清理、卸载与状态栏隐藏工具">
-  <meta property="og:description" content="原生 SwiftUI + AppKit 构建，兼容 macOS 13+（Apple Silicon &amp; Intel Universal）：实时磁盘与内存状态、清理内存、强力卸载、垃圾清理及原生菜单栏图标隐藏。">
+  <meta property="og:description" content="原生 SwiftUI + AppKit 构建，中英双语且通过 Apple 公证，兼容 macOS 13+（Apple Silicon &amp; Intel Universal）：实时磁盘与内存状态、清理内存、强力卸载、垃圾清理及原生菜单栏图标隐藏。">
   <meta property="og:url" content="https://bloodkilory.github.io/Serein/">
   <meta property="og:image" content="https://bloodkilory.github.io/Serein/assets/og-preview.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Serein v0.2.0 macOS 菜单栏工具真机预览">
+  <meta property="og:image:alt" content="Serein v0.3.0 macOS 菜单栏工具真机预览">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Serein — 轻量原生 macOS 菜单栏监控、清理、卸载与状态栏隐藏工具">
-  <meta name="twitter:description" content="SwiftUI + AppKit 原生构建，兼容 Apple Silicon 与 Intel，集成磁盘内存监控、内存回收、强力卸载、垃圾清理与原生状态栏隐藏。">
+  <meta name="twitter:description" content="SwiftUI + AppKit 原生构建，中英双语、Apple 公证，兼容 Apple Silicon 与 Intel，集成磁盘内存监控、内存回收、强力卸载、垃圾清理与原生状态栏隐藏。">
   <meta name="twitter:image" content="https://bloodkilory.github.io/Serein/assets/og-preview.png">
 
   <link rel="stylesheet" href="assets/site.css">
@@ -45,14 +45,15 @@
         "name": "Serein",
         "alternateName": "Serein for macOS",
         "url": "https://bloodkilory.github.io/Serein/",
-        "downloadUrl": "https://github.com/bloodkilory/Serein/releases/download/v0.2.0/Serein-0.2.0-macOS-universal.dmg",
-        "softwareVersion": "0.2.0",
-        "fileSize": "8.4 MB",
+        "downloadUrl": "https://github.com/bloodkilory/Serein/releases/download/v0.3.0/Serein-0.3.0-macOS-universal.dmg",
+        "softwareVersion": "0.3.0",
+        "fileSize": "7.9 MB",
+        "inLanguage": ["zh-Hans", "en"],
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "macOS 13.0 or later (Apple Silicon & Intel Universal)",
         "license": "https://opensource.org/licenses/MIT",
         "image": "https://bloodkilory.github.io/Serein/assets/og-preview.png",
-        "description": "轻量原生 macOS 菜单栏工具：启动盘与内存实时监控、清理内存、强力卸载、垃圾清理与原生 VisibleCC 状态栏图标隐藏。",
+        "description": "轻量原生 macOS 菜单栏工具：中英双语界面、Apple 公证，集成启动盘与内存实时监控、清理内存、强力卸载、垃圾清理与原生 VisibleCC 状态栏图标隐藏。",
         "offers": {
           "@type": "Offer",
           "price": "0",
@@ -65,16 +66,32 @@
         },
         "featureList": [
           "49 pt 紧凑启动盘容量环与十格物理内存占用条，自动适配浅深色外观与对比度",
+          "原生简体中文与英文双语界面，自动跟随 macOS 系统及单应用语言设置",
           "管理员授权调用系统 purge 清理内存，并汇总主进程与子进程树内存排行",
           "支持拖入 .app 的强力卸载，精准归属缓存、偏好设置、容器、App Group 与启动项",
           "后台流式垃圾清理，按实际磁盘分配块统计并默认仅勾选安全可重建「推荐」项",
-          "基于 macOS 原生 VisibleCC 偏好的状态栏图标隐藏，支持一键重启应用生效与退出守护",
-          "默认移到废纸篓、执行前二次复核、受保护目录安全跳过并提供未检查路径列表"
+          "基于 macOS 原生 VisibleCC 偏好的状态栏图标隐藏，支持一键重启应用生效与退出守护"
         ]
       },
       {
         "@type": "FAQPage",
         "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Serein 是否支持英文与简体中文切换？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "支持。Serein v0.3.0 内置原生 en.lproj 与 zh-Hans.lproj 本地化资源，系统语言为简体中文时自动显示中文，其他语言自动显示英文；也可在「系统设置 → 通用 → 语言与地区 → 应用程序」中单独为 Serein 指定语言。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Serein 是否经过 Apple 签名与公证？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "是的。Serein v0.3.0 安装包与应用程序均已使用 Apple Developer ID Application 证书签名并通过 Apple 公证（Notarized）装订，拖入「应用程序」后即可直接打开，无需手动解除隔离。"
+            }
+          },
           {
             "@type": "Question",
             "name": "Serein 的垃圾清理与强力卸载会不会误删正在使用的文件？",
@@ -93,18 +110,10 @@
           },
           {
             "@type": "Question",
-            "name": "首次打开提示无法验证开发者怎么办？",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Serein v0.2.0 正式安装包已使用 Apple Developer ID Application 证书（Hardened Runtime + 时间戳）签名，但尚未经过 Apple 公证。如遇拦截，可在访达右键选择「打开」，或执行 xattr -dr com.apple.quarantine /Applications/Serein.app。"
-            }
-          },
-          {
-            "@type": "Question",
             "name": "Serein 支持 Apple Silicon 和 Intel Mac 吗？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "支持。正式发布的 Serein-0.2.0-macOS-universal.dmg 包含 arm64 与 x86_64 双架构原生二进制，适用于 macOS 13.0 及以上的全部 Mac。"
+              "text": "支持。正式发布的 Serein-0.3.0-macOS-universal.dmg 包含 arm64 与 x86_64 双架构原生二进制，适用于 macOS 13.0 及以上的全部 Mac。"
             }
           }
         ]
@@ -119,7 +128,7 @@
       <a class="brand" href="./">
         <img src="assets/icon.png" alt="Serein">
         <span>Serein</span>
-        <span class="brand-ver squircle-badge">v0.2.0</span>
+        <span class="brand-ver squircle-badge">v0.3.0</span>
       </a>
       <nav class="nav-links" aria-label="主导航">
         <a href="#menubar">菜单栏</a>
@@ -139,14 +148,14 @@
         <div>
           <div class="eyebrow squircle-badge">
             <span class="eyebrow-dot circle-dot"></span>
-            <span>MIT 开源免费 · SwiftUI + AppKit · Developer ID 签名</span>
+            <span>MIT 开源免费 · 中英双语 · Apple 公证签名</span>
           </div>
           <h1>安静、精准的 macOS 菜单栏工具<span class="dot">.</span></h1>
           <p class="hero-desc">
-            在 49 pt 的菜单栏空间内实时掌握启动盘与内存压力，随时点开清理内存、强力卸载残留、扫描系统垃圾，并用 macOS 原生 <code>VisibleCC</code> 偏好彻底隐藏多余的第三方状态栏图标。零后台臃肿、无 Electron、遵循 Apple HIG 规范。
+            在 49 pt 的菜单栏空间内实时掌握启动盘与内存压力，随时点开清理内存、强力卸载残留、扫描系统垃圾，并用 macOS 原生 <code>VisibleCC</code> 偏好彻底隐藏多余的第三方状态栏图标。原生中英双语、零 Electron、已通过 Apple 公证。
           </p>
           <div class="cta-row">
-            <a class="btn-primary squircle-button" href="https://github.com/bloodkilory/Serein/releases/download/v0.2.0/Serein-0.2.0-macOS-universal.dmg">
+            <a class="btn-primary squircle-button" href="https://github.com/bloodkilory/Serein/releases/download/v0.3.0/Serein-0.3.0-macOS-universal.dmg">
               下载 macOS 通用版 (DMG)
             </a>
             <a class="btn-secondary squircle-button" href="https://github.com/bloodkilory/Serein">
@@ -158,18 +167,18 @@
             <span>·</span>
             <span>Apple Silicon &amp; Intel Universal</span>
             <span>·</span>
-            <span>8.4 MB DMG</span>
+            <span>7.9 MB DMG</span>
             <span>·</span>
-            <a href="https://github.com/bloodkilory/Serein/releases/tag/v0.2.0">Release 说明与 SHA-256</a>
+            <a href="https://github.com/bloodkilory/Serein/releases/tag/v0.3.0">Release 说明与 SHA-256</a>
           </div>
         </div>
 
         <figure class="hero-stage" style="margin: 0;">
           <a href="assets/overview-live.png" target="_blank" rel="noopener">
-            <img src="assets/overview-live.png" width="884" height="1008" alt="Serein v0.2.0 macOS 27.2.1 真机实拍 — 首页总览与四大功能入口">
+            <img src="assets/overview-live.png" width="884" height="1008" alt="Serein v0.3.0 macOS 真机实拍 — 首页总览与四大功能入口">
           </a>
           <figcaption class="stage-caption">
-            <span>REAL MACOS 27.2.1 UI · SEREIN v0.2.0</span>
+            <span>REAL MACOS UI · SEREIN v0.3.0</span>
           </figcaption>
         </figure>
       </div>
@@ -190,7 +199,7 @@
       <div class="container">
         <div class="section-kicker">Interface Preview</div>
         <h2>清晰直观的核心面板</h2>
-        <p class="section-lead">按 Apple HIG（2026 版）打磨的材质通透度、字阶与连续曲率圆角，支持深浅外观切换、增强对比度、减少透明度与辅助功能标签。</p>
+        <p class="section-lead">按 Apple HIG（2026 版）打磨的材质通透度、字阶与连续曲率圆角，原生支持简体中文与英文界面、深浅外观切换、增强对比度、减少透明度与辅助功能标签。</p>
 
         <div class="showcase-grid">
           <article class="showcase-card squircle-card">
@@ -261,9 +270,9 @@
           </article>
 
           <article class="feature-card squircle-card">
-            <div class="feature-index">05 / APPLE HIG 2026</div>
-            <h3>原生通透材质与无障碍</h3>
-            <p>尊重「减少动态效果」「减少透明度」「增强对比度」，统一连续曲率圆角、≥10 pt 徽章字号、键盘快捷键及 VoiceOver 标签。</p>
+            <div class="feature-index">05 / BILINGUAL &amp; HIG</div>
+            <h3>原生双语与通透无障碍体验</h3>
+            <p>内置 <code>zh-Hans.lproj</code> 与 <code>en.lproj</code> 随系统语言切换；尊重减少动态效果/透明度与增强对比度，统一连续曲率圆角与 VoiceOver 标签。</p>
           </article>
 
           <article class="feature-card squircle-card">
@@ -322,16 +331,20 @@
                 <td>仅系统设置逐个开关（部分应用）</td>
                 <td>需单独购买菜单栏管理工具</td>
               </tr>
+              <tr>
+                <td>界面语言</td>
+                <td class="col-serein"><strong>原生简体中文 / English 双语</strong></td>
+                <td>系统多语言</td>
+                <td>多数支持</td>
+              </tr>
             </tbody>
           </table>
         </div>
 
         <div class="code-box squircle-card">
-          <div># 校验安装包 SHA-256（v0.2.0 Universal DMG）</div>
-          <code>shasum -a 256 ~/Downloads/Serein-0.2.0-macOS-universal.dmg</code><br>
-          <span class="code-muted">SHA-256: 91e87923cad25f2691fbc144a91875a662ac5a2904c361a627aa930c56592e8c</span><br><br>
-          <div># 若尚未公证被系统拦截，可移除隔离属性</div>
-          <code>xattr -dr com.apple.quarantine /Applications/Serein.app</code>
+          <div># 校验安装包 SHA-256（v0.3.0 Universal DMG · Apple 公证签名）</div>
+          <code>shasum -a 256 ~/Downloads/Serein-0.3.0-macOS-universal.dmg</code><br>
+          <span class="code-muted">SHA-256: df43e76b6ffdb38bab846eae46b9f11050b4c979791fbfe4a380598d8f5391ec</span>
         </div>
       </div>
     </section>
@@ -342,8 +355,12 @@
         <h2>常见问题</h2>
         <div class="faq-list">
           <details class="faq-item squircle-card" open>
-            <summary>首次打开提示无法验证开发者怎么办？</summary>
-            <p>Serein <code>v0.2.0</code> 已使用 <code>Developer ID Application</code> 证书（Hardened Runtime + 时间戳）签名，但目前尚未经过 Apple 公证。如首次打开被拦截，请在「访达」中右键选择「打开」，或在终端运行 <code>xattr -dr com.apple.quarantine /Applications/Serein.app</code>。</p>
+            <summary>Serein 是否支持英文与简体中文切换？</summary>
+            <p>支持。<code>v0.3.0</code> 内置标准 macOS <code>zh-Hans.lproj</code> 与 <code>en.lproj</code> 资源，跟随系统语言自动显示（非简体中文默认英文），也可在「系统设置 → 通用 → 语言与地区 → 应用程序」中单独指定 Serein 的界面语言。</p>
+          </details>
+          <details class="faq-item squircle-card">
+            <summary>首次打开会被 Gatekeeper 拦截吗？</summary>
+            <p>不会。<code>v0.3.0</code> 正式安装包与 <code>Serein.app</code> 均已使用 <code>Developer ID Application</code> 证书签名并通过 Apple 公证（Notarized）装订，拖入「应用程序」即可直接打开。</p>
           </details>
           <details class="faq-item squircle-card">
             <summary>「状态栏隐藏」会破坏应用或系统吗？</summary>
@@ -355,7 +372,7 @@
           </details>
           <details class="faq-item squircle-card">
             <summary>支持 Apple Silicon（M1–M4）和 Intel Mac 吗？</summary>
-            <p>支持。<code>Serein-0.2.0-macOS-universal.dmg</code> 包含 <code>arm64</code> 与 <code>x86_64</code> 双架构原生二进制，兼容 macOS 13.0 及以上系统。</p>
+            <p>支持。<code>Serein-0.3.0-macOS-universal.dmg</code> 包含 <code>arm64</code> 与 <code>x86_64</code> 双架构原生二进制，兼容 macOS 13.0 及以上系统。</p>
           </details>
         </div>
       </div>

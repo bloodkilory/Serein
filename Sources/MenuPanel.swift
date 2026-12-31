@@ -13,17 +13,23 @@ private enum Screen: Equatable {
     var title: String {
         switch self {
         case .overview: "Serein"
-        case .memory: "清理内存"
-        case .junk: "垃圾清理"
-        case .applications: "强力卸载"
-        case .menuBar: "状态栏隐藏"
+        case .memory: L10n.tr("screen.memory")
+        case .junk: L10n.tr("screen.junk")
+        case .applications: L10n.tr("screen.applications")
+        case .menuBar: L10n.tr("screen.menubar")
         case let .uninstall(app): app.name
         }
     }
 
     var pageID: String {
-        if case let .uninstall(app) = self { return app.id }
-        return title
+        switch self {
+        case .overview: "overview"
+        case .memory: "memory"
+        case .junk: "junk"
+        case .applications: "applications"
+        case .menuBar: "menuBar"
+        case let .uninstall(app): app.id
+        }
     }
 
     var preferredHeight: CGFloat {
@@ -438,36 +444,36 @@ struct MenuPanel: View {
         let directDelete = activeDirectDelete && hasRegular
         let isPermanent = directDelete || hasSimulators
         let isPartialPermanent = (hasSimulators && !directDelete && hasRegular) || (isPermanent && hasSystemFile)
-        let title = quitting != nil ? "退出应用？" : isPartialPermanent ? "确认删除？" : isPermanent ? "确认永久删除？" : hasSystemFile ? "确认清理？" : "移到废纸篓？"
+        let title = quitting != nil ? L10n.tr("confirm.title.quit") : isPartialPermanent ? L10n.tr("confirm.title.partial_permanent") : isPermanent ? L10n.tr("confirm.title.permanent") : hasSystemFile ? L10n.tr("confirm.title.system") : L10n.tr("confirm.title.trash")
         let subtitle: String
         if let quitting {
-            subtitle = "将向 \(quitting.name) 发送退出请求，未保存文稿可先保存。"
+            subtitle = L10n.tr("confirm.subtitle.quit", quitting.name)
         } else if directDelete || hasSimulators {
             var parts: [String] = []
-            if directDelete { parts.append("\(regularCount) 项直接删除（不经废纸篓）。") }
-            if hasSimulators { parts.append("\(selectedSimulatorCount) 台模拟器通过 Xcode 删除。") }
-            if hasSystemFile { parts.append("\(selectedSystemCount) 项系统残留需管理员授权移到系统恢复目录。") }
-            if hasSimulators && !directDelete && hasRegular { parts.append("其余 \(regularCount) 项移到废纸篓。") }
+            if directDelete { parts.append(L10n.count("confirm.part.direct_delete", regularCount)) }
+            if hasSimulators { parts.append(L10n.count("confirm.part.simulators", selectedSimulatorCount)) }
+            if hasSystemFile { parts.append(L10n.count("confirm.part.system", selectedSystemCount)) }
+            if hasSimulators && !directDelete && hasRegular { parts.append(L10n.count("confirm.part.rest_trash", regularCount)) }
             if hasSystemFile {
                 if directDelete && hasSimulators {
-                    parts.append("其中直接删除和模拟器删除不可恢复。")
+                    parts.append(L10n.tr("confirm.part.irreversible.both"))
                 } else if directDelete {
-                    parts.append("其中直接删除不可恢复。")
+                    parts.append(L10n.tr("confirm.part.irreversible.direct"))
                 } else {
-                    parts.append("其中模拟器删除不可恢复。")
+                    parts.append(L10n.tr("confirm.part.irreversible.sim"))
                 }
             } else if hasSimulators && !directDelete && hasRegular {
-                parts.append("其中模拟器删除不可恢复。")
+                parts.append(L10n.tr("confirm.part.irreversible.sim"))
             } else {
-                parts.append("删除操作不可恢复。")
+                parts.append(L10n.tr("confirm.part.irreversible.all"))
             }
             subtitle = parts.joined()
         } else if hasSystemFile {
-            var parts = ["\(selectedSystemCount) 项系统残留需管理员授权移到系统恢复目录。"]
-            if regularCount > 0 { parts.append("其余 \(regularCount) 项移到废纸篓。") }
+            var parts = [L10n.count("confirm.part.system", selectedSystemCount)]
+            if regularCount > 0 { parts.append(L10n.count("confirm.part.rest_trash", regularCount)) }
             subtitle = parts.joined()
         } else {
-            subtitle = "所选项目将移到废纸篓，随时可撤销恢复。"
+            subtitle = L10n.tr("confirm.subtitle.trash")
         }
 
         let tone: MeterTone = quitting != nil ? .warning : (isPermanent ? .critical : (hasSystemFile ? .warning : .storage))
@@ -517,12 +523,12 @@ struct MenuPanel: View {
 
             if quitting == nil {
                 HStack(spacing: 6) {
-                    trayStatPill(icon: "checkmark.circle", text: "\(state.selected.count) 项", tint: accent)
+                    trayStatPill(icon: "checkmark.circle", text: L10n.count("count.items", state.selected.count), tint: accent)
                     trayStatPill(icon: "internaldrive", text: formatBytes(selectedBytes), tint: accent)
                     let isAllPermanent = isPermanent && !hasSystemFile && (directDelete || !hasRegular)
                     trayStatPill(
                         icon: isPermanent ? "exclamationmark.triangle" : (hasSystemFile ? "lock.shield" : "arrow.uturn.backward.circle"),
-                        text: isAllPermanent ? "不可恢复" : (isPermanent ? "含不可恢复项" : (hasSystemFile ? (hasRegular ? "含授权归档" : "需授权归档") : "可恢复")),
+                        text: isAllPermanent ? L10n.tr("confirm.pill.irreversible") : (isPermanent ? L10n.tr("confirm.pill.includes_irreversible") : (hasSystemFile ? (hasRegular ? L10n.tr("confirm.pill.includes_archive") : L10n.tr("confirm.pill.requires_archive")) : L10n.tr("confirm.pill.reversible"))),
                         tint: isPermanent ? MeterTone.toneColor(.critical) : (hasSystemFile ? MeterTone.toneColor(.warning) : MeterTone.toneColor(.normal))
                     )
                 }
@@ -537,7 +543,9 @@ struct MenuPanel: View {
                                 Text(entry.category)
                                     .font(.system(size: 11.5, weight: .medium))
                                     .lineLimit(1)
-                                Text(entry.category == "模拟器设备" ? "\(entry.count) 台" : "\(entry.count) 项")
+                                Text(ScanCategory.resolve(entry.category) == .simulators
+                                     ? L10n.count("count.simulators", entry.count)
+                                     : L10n.count("count.items", entry.count))
                                     .font(.system(size: 10.5))
                                     .monospacedDigit()
                                     .foregroundStyle(Color.sereinSecondary)
@@ -550,7 +558,7 @@ struct MenuPanel: View {
                         }
                         if groupedSummary.count > 3 {
                             HStack {
-                                Text("另有 \(groupedSummary.count - 3) 类已选项目")
+                                Text(L10n.count("count.more_categories", groupedSummary.count - 3))
                                     .font(.system(size: 10.5))
                                     .foregroundStyle(Color.sereinSecondary)
                                 Spacer()
@@ -568,16 +576,16 @@ struct MenuPanel: View {
 
             HStack(spacing: 9) {
                 Spacer()
-                Button("取消", role: .cancel, action: dismissOverlay)
+                Button(L10n.tr("common.cancel"), role: .cancel, action: dismissOverlay)
                     .buttonStyle(SubtlePillButtonStyle())
                     .keyboardShortcut(.cancelAction)
                 if quitting == nil && isPermanent {
                     let holdLabel = (hasSimulators && !directDelete && hasRegular) || hasSystemFile
-                        ? "按住确认删除"
-                        : "按住永久删除"
+                        ? L10n.tr("confirm.hold.confirm")
+                        : L10n.tr("confirm.hold.permanent")
                     HoldToDeleteButton(
                         title: holdLabel,
-                        holdingTitle: "继续按住…",
+                        holdingTitle: L10n.tr("confirm.hold.holding"),
                         restingColor: MeterTone.toneColor(.critical),
                         fillColor: MeterTone.buttonFillColor(.critical),
                         icon: "flame.fill"
@@ -597,7 +605,7 @@ struct MenuPanel: View {
                         HStack(spacing: 5) {
                             Image(systemName: quitting != nil ? "power" : (hasSystemFile ? "lock.shield" : "trash"))
                                 .font(.system(size: 11, weight: .semibold))
-                            Text(quitting != nil ? "退出应用" : hasSystemFile ? "授权并清理" : "移到废纸篓")
+                            Text(quitting != nil ? L10n.tr("confirm.button.quit") : hasSystemFile ? L10n.tr("confirm.button.authorize_clean") : L10n.tr("confirm.button.trash"))
                         }
                     }
                     .buttonStyle(ProminentFillButtonStyle(fill: MeterTone.buttonFillColor(quitting != nil ? .warning : (hasSystemFile ? .warning : .storage))))
@@ -683,10 +691,10 @@ struct MenuPanel: View {
                         .foregroundStyle(accent)
                 }
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("未能检查部分路径")
+                    Text(L10n.tr("permissions.tray.title"))
                         .font(.system(size: 15.5, weight: .semibold))
                         .accessibilityAddTraits(.isHeader)
-                    Text("受保护目录需要「完全磁盘访问权限」，已被安全跳过。")
+                    Text(L10n.tr("permissions.tray.subtitle"))
                         .font(.system(size: 12))
                         .foregroundStyle(Color.sereinSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -742,16 +750,16 @@ struct MenuPanel: View {
                         if state.copiedPermissions {
                             Image(systemName: "checkmark").font(.system(size: 10, weight: .semibold))
                         }
-                        Text(state.copiedPermissions ? "已拷贝" : "拷贝路径")
+                        Text(state.copiedPermissions ? L10n.tr("permissions.tray.copied") : L10n.tr("permissions.tray.copy"))
                     }
                 }
                 .buttonStyle(SubtlePillButtonStyle(tint: state.copiedPermissions ? MeterTone.toneColor(.normal) : nil,
                                                    active: state.copiedPermissions))
                 Spacer()
-                Button("关闭", role: .cancel, action: dismissOverlay)
+                Button(L10n.tr("common.close"), role: .cancel, action: dismissOverlay)
                     .buttonStyle(SubtlePillButtonStyle())
                     .keyboardShortcut(.cancelAction)
-                Button("打开系统设置") {
+                Button(L10n.tr("common.open_settings")) {
                     dismissOverlay()
                     PermissionGuideController.shared.show(kind: .fullDiskAccess)
                 }
@@ -806,7 +814,7 @@ struct MenuPanel: View {
                     .frame(width: 32, height: 32)
                     .accessibilityHidden(true)
             } else {
-                IconActionButton(icon: "chevron.left", label: "返回", action: goBack)
+                IconActionButton(icon: "chevron.left", label: L10n.tr("header.back"), action: goBack)
                     .disabled(state.workKind == .moving || state.reclaiming || hasOverlay)
                     .keyboardShortcut("[", modifiers: .command)
             }
@@ -817,16 +825,16 @@ struct MenuPanel: View {
             Spacer()
             if state.screen == .overview {
                 Menu {
-                    Button("打开活动监视器") {
+                    Button(L10n.tr("header.open_activity_monitor")) {
                         let url = URL(fileURLWithPath: "/System/Applications/Utilities/Activity Monitor.app")
                         NSWorkspace.shared.open(url)
                     }
-                    Button("打开废纸篓") {
+                    Button(L10n.tr("header.open_trash")) {
                         let trash = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash")
                         NSWorkspace.shared.open(trash)
                     }
                     Divider()
-                    Button("退出 Serein") {
+                    Button(L10n.tr("menu.quit_serein")) {
                         NSApplication.shared.terminate(nil)
                     }
                     .disabled(state.reclaiming || state.workKind == .moving)
@@ -841,12 +849,12 @@ struct MenuPanel: View {
                 .menuStyle(.borderlessButton)
                 .menuIndicator(.hidden)
                 .fixedSize()
-                .help("更多操作")
-                .accessibilityLabel("更多操作")
+                .help(L10n.tr("header.more_actions"))
+                .accessibilityLabel(L10n.tr("header.more_actions"))
             } else if state.screen == .junk {
                 IconActionButton(
                     icon: "magnifyingglass",
-                    label: "筛选扫描结果",
+                    label: L10n.tr("header.filter_results"),
                     active: state.showJunkSearch,
                     tint: ink
                 ) {
@@ -866,20 +874,20 @@ struct MenuPanel: View {
         VStack(spacing: 12) {
             LiveMetrics(monitor: monitor) { readings in overviewMetrics(readings) }
             VStack(spacing: 0) {
-                ActionRowView(title: "清理内存", detail: "释放闲置内存，或退出所选应用", icon: "memorychip", ink: ink) {
+                ActionRowView(title: L10n.tr("overview.action.memory.title"), detail: L10n.tr("overview.action.memory.detail"), icon: "memorychip", ink: ink) {
                     show(.memory)
                     updateRunning()
                 }
                 Divider().padding(.leading, 52)
-                ActionRowView(title: "强力卸载", detail: "查看应用程序和关联文件，支持拖入 .app", icon: "shippingbox", ink: ink) {
+                ActionRowView(title: L10n.tr("overview.action.uninstall.title"), detail: L10n.tr("overview.action.uninstall.detail"), icon: "shippingbox", ink: ink) {
                     showApplications()
                 }
                 Divider().padding(.leading, 52)
-                ActionRowView(title: "垃圾清理", detail: "扫描缓存、日志和构建产物", icon: "sparkle.magnifyingglass", ink: ink) {
+                ActionRowView(title: L10n.tr("overview.action.junk.title"), detail: L10n.tr("overview.action.junk.detail"), icon: "sparkle.magnifyingglass", ink: ink) {
                     scanJunk()
                 }
                 Divider().padding(.leading, 52)
-                ActionRowView(title: "状态栏隐藏", detail: "选择可原生隐藏的菜单栏图标并执行隐藏", icon: "eye.slash", ink: ink) {
+                ActionRowView(title: L10n.tr("overview.action.menubar.title"), detail: L10n.tr("overview.action.menubar.detail"), icon: "eye.slash", ink: ink) {
                     openMenuBarHider()
                 }
             }
@@ -910,15 +918,17 @@ struct MenuPanel: View {
         let diskAvailable = readings.disk?.available ?? 0
         let diskCountsDown = diskAvailable < state.previousDiskAvailable
         let usedPctText: String = readings.disk.map { disk in
-            let usedPrefix = disk.usedFraction.map { "已用 \(Int(($0 * 100).rounded()))% · " } ?? ""
-            return "\(usedPrefix)总容量 \(formatBytes(disk.total))"
-        } ?? "容量暂不可用"
+            if let used = disk.usedFraction {
+                return L10n.tr("overview.disk.used_total", Int((used * 100).rounded()), formatBytes(disk.total))
+            }
+            return L10n.tr("overview.disk.total_only", formatBytes(disk.total))
+        } ?? L10n.tr("overview.disk.unavailable")
 
         return HStack(alignment: .top, spacing: 0) {
             Button { scanJunk() } label: {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 4) {
-                        Label("启动盘可用", systemImage: "internaldrive")
+                        Label(L10n.tr("overview.disk.title"), systemImage: "internaldrive")
                             .font(.system(size: 12, weight: .medium))
                             .foregroundStyle(Color.sereinSecondary)
                         Spacer()
@@ -986,7 +996,7 @@ struct MenuPanel: View {
             } label: {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 4) {
-                        Label("内存占用", systemImage: "memorychip")
+                        Label(L10n.tr("overview.memory.title"), systemImage: "memorychip")
                             .font(.system(size: 12, weight: .medium))
                             .foregroundStyle(Color.sereinSecondary)
                         Spacer()
@@ -1005,13 +1015,13 @@ struct MenuPanel: View {
                     MemoryMeter(fraction: readings.memory?.fraction)
                         .frame(height: 22)
                         .accessibilityHidden(true)
-                    HStack(spacing: 6) {
-                        Text(readings.memory.map { "\(formatMemoryBytes(Int64($0.used))) / \(formatMemoryBytes(Int64($0.total)))" } ?? "等待内存读数")
+                    HStack(spacing: 4) {
+                        Text(readings.memory.map { formatCompactMemoryPair(used: $0.used, total: $0.total) } ?? L10n.tr("overview.memory.waiting"))
                             .font(.system(size: 10.5))
                             .monospacedDigit()
                             .foregroundStyle(Color.sereinSecondary)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                            .minimumScaleFactor(0.75)
                         Spacer(minLength: 2)
                         pressureBadge(readings.pressure)
                     }
@@ -1033,7 +1043,7 @@ struct MenuPanel: View {
         HStack(spacing: 4) {
             PulseStatusDot(color: color, size: 5.5, active: pulseActive)
                 .frame(width: 9, height: 9)
-            Text(pressure?.rawValue ?? "未知")
+            Text(pressure?.localizedTitle ?? L10n.tr("pressure.unknown"))
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(color)
         }
@@ -1052,7 +1062,7 @@ struct MenuPanel: View {
                 HStack(spacing: 7) {
                     Image(systemName: "magnifyingglass").foregroundStyle(Color.sereinSecondary)
                         .accessibilityHidden(true)
-                    TextField("", text: $state.search, prompt: Text("搜索应用").foregroundColor(Color.sereinSecondary))
+                    TextField("", text: $state.search, prompt: Text(L10n.tr("apps.search.prompt")).foregroundColor(Color.sereinSecondary))
                         .textFieldStyle(.plain)
                         .focused($appSearchFocused)
                         .onExitCommand {
@@ -1071,8 +1081,8 @@ struct MenuPanel: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .help("清除搜索")
-                        .accessibilityLabel("清除搜索")
+                        .help(L10n.tr("common.clear_search"))
+                        .accessibilityLabel(L10n.tr("common.clear_search"))
                     }
                 }
                 .padding(.horizontal, 9).frame(height: 29)
@@ -1084,7 +1094,7 @@ struct MenuPanel: View {
                         .allowsHitTesting(false)
                 }
                 .animation(MotionFeedback.quick, value: appSearchFocused)
-                Button("选择 .app…", action: pickApplication)
+                Button(L10n.tr("apps.choose_button"), action: pickApplication)
                     .buttonStyle(SubtlePillButtonStyle())
                     .disabled(state.working)
             }
@@ -1102,17 +1112,17 @@ struct MenuPanel: View {
                         HStack(spacing: 5) {
                             PulseStatusDot(color: ink, size: 4.5, active: true)
                                 .frame(width: 9, height: 9)
-                            Text("计算体积 \(state.appSizedCount)/\(state.apps.count)")
+                            Text(L10n.tr("apps.sizing_progress", state.appSizedCount, state.apps.count))
                                 .font(.system(size: 11, weight: .medium))
                                 .monospacedDigit()
                                 .foregroundStyle(Color.sereinSecondary)
                         }
                     } else {
-                        Text("主程序合计 \(formatBytes(totalAppBytes))")
+                        Text(L10n.tr("apps.total_size", formatBytes(totalAppBytes)))
                             .font(.system(size: 11, weight: .medium))
                             .monospacedDigit()
                             .foregroundStyle(Color.sereinSecondary)
-                            .help("列表按 .app 主程序体积排序；点进应用可查看关联缓存与数据")
+                            .help(L10n.tr("apps.total_size.help"))
                     }
                     Spacer()
                     HStack(spacing: 5) {
@@ -1123,22 +1133,22 @@ struct MenuPanel: View {
                             }
                         } label: {
                             HStack(spacing: 3) {
-                                Text("大小")
+                                Text(L10n.tr("apps.sort.size"))
                                 Image(systemName: state.appSort == .sizeAsc ? "arrow.up" : "arrow.down")
                                     .font(.system(size: 9, weight: .bold))
                             }
                         }
                         .buttonStyle(SubtlePillButtonStyle(tint: ink, active: state.appSort != .nameAsc, compact: true))
-                        .help("按空间占用排序（默认从高到低）")
+                        .help(L10n.tr("apps.sort.size.help"))
 
-                        Button("名称") {
+                        Button(L10n.tr("apps.sort.name")) {
                             MotionFeedback.haptic(.alignment)
                             withAnimation(MotionFeedback.snappy) {
                                 state.appSort = .nameAsc
                             }
                         }
                         .buttonStyle(SubtlePillButtonStyle(tint: ink, active: state.appSort == .nameAsc, compact: true))
-                        .help("按名称 A–Z 排序")
+                        .help(L10n.tr("apps.sort.name.help"))
 
                         Button {
                             showApplications(direction: 0, forceRefreshSizes: true)
@@ -1149,8 +1159,8 @@ struct MenuPanel: View {
                         .buttonStyle(SubtlePillButtonStyle(compact: true, iconOnly: true))
                         .disabled(state.working || hasOverlay)
                         .keyboardShortcut("r", modifiers: .command)
-                        .help("刷新应用列表与体积")
-                        .accessibilityLabel("刷新应用列表与体积")
+                        .help(L10n.tr("apps.refresh.help"))
+                        .accessibilityLabel(L10n.tr("apps.refresh.help"))
                     }
                 }
                 .padding(.horizontal, Self.inset)
@@ -1165,13 +1175,13 @@ struct MenuPanel: View {
                             .frame(width: 44, height: 44)
                         PulseStatusDot(color: ink, size: 7, active: true)
                     }
-                    Text("正在检索已安装应用")
+                    Text(L10n.tr("apps.scanning"))
                         .font(.system(size: 12.5, weight: .medium))
                         .foregroundStyle(Color.sereinSecondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if matches.isEmpty {
-                loading(state.search.isEmpty ? "没有找到已安装的应用" : "没有匹配的应用", spinner: false)
+                loading(state.search.isEmpty ? L10n.tr("apps.empty") : L10n.tr("apps.no_matches"), spinner: false)
             } else {
                 let maxAppBytes = max(1, state.apps.compactMap { state.appSizes[$0.id] }.max() ?? 1)
                 ScrollView {
@@ -1245,7 +1255,7 @@ struct MenuPanel: View {
                     Image(systemName: "magnifyingglass")
                         .foregroundStyle(Color.sereinSecondary)
                         .accessibilityHidden(true)
-                    TextField("", text: $state.menuBarSearch, prompt: Text("搜索可原生隐藏的应用").foregroundColor(Color.sereinSecondary))
+                    TextField("", text: $state.menuBarSearch, prompt: Text(L10n.tr("menubar.search.prompt")).foregroundColor(Color.sereinSecondary))
                         .textFieldStyle(.plain)
                         .focused($menuBarSearchFocused)
                         .onExitCommand {
@@ -1264,8 +1274,8 @@ struct MenuPanel: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .help("清除搜索")
-                        .accessibilityLabel("清除搜索")
+                        .help(L10n.tr("common.clear_search"))
+                        .accessibilityLabel(L10n.tr("common.clear_search"))
                     }
                 }
                 .padding(.horizontal, 9).frame(height: 29)
@@ -1287,14 +1297,14 @@ struct MenuPanel: View {
                 .buttonStyle(SubtlePillButtonStyle(iconOnly: true))
                 .disabled(state.menuBarLoading || hasOverlay)
                 .keyboardShortcut("r", modifiers: .command)
-                .help("重新扫描菜单栏图标")
-                .accessibilityLabel("重新扫描菜单栏图标")
+                .help(L10n.tr("menubar.refresh.help"))
+                .accessibilityLabel(L10n.tr("menubar.refresh.help"))
 
-                Button("系统设置") {
+                Button(L10n.tr("menubar.settings.button")) {
                     MenuBarHiderTools.openMenuBarSystemSettings()
                 }
                 .buttonStyle(SubtlePillButtonStyle())
-                .help("打开 macOS「系统设置 → 菜单栏」")
+                .help(L10n.tr("menubar.settings.help"))
             }
             .padding(.horizontal, Self.inset)
             .frame(height: 53)
@@ -1311,12 +1321,12 @@ struct MenuPanel: View {
                         .font(.system(size: 12))
                         .foregroundStyle(ink)
                         .accessibilityHidden(true)
-                    Text("已读取偏好中的可隐藏应用；授辅助功能可补充扫描全部实时折叠区。")
+                    Text(L10n.tr("menubar.ax.banner"))
                         .font(.system(size: 11))
                         .foregroundStyle(Color.sereinSecondary)
                         .lineLimit(2)
                     Spacer(minLength: 4)
-                    Button("去授权") {
+                    Button(L10n.tr("menubar.ax.grant")) {
                         PermissionGuideController.shared.show(kind: .accessibility) {
                             state.menuBarHasAccessibility = MenuBarHiderTools.hasAccessibilityPermission
                             if state.screen == .menuBar {
@@ -1349,26 +1359,26 @@ struct MenuPanel: View {
                             .frame(width: 44, height: 44)
                         PulseStatusDot(color: ink, size: 7, active: true)
                     }
-                    Text("正在扫描可原生隐藏的状态栏图标")
+                    Text(L10n.tr("menubar.scanning"))
                         .font(.system(size: 12.5, weight: .medium))
                         .foregroundStyle(Color.sereinSecondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if hideable.isEmpty && sandboxed.isEmpty {
-                loading(state.menuBarSearch.isEmpty ? "没有发现可原生隐藏的第三方图标" : "没有匹配的应用", spinner: false)
+                loading(state.menuBarSearch.isEmpty ? L10n.tr("menubar.empty") : L10n.tr("apps.no_matches"), spinner: false)
             } else {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 3) {
                         if !hideable.isEmpty {
                             HStack(spacing: 6) {
-                                Text("支持原生隐藏（\(hideable.count)）")
+                                Text(L10n.tr("menubar.section.native", hideable.count))
                                     .font(.system(size: 11, weight: .semibold))
                                     .foregroundStyle(Color.sereinSecondary)
                                 Spacer()
                                 let selectableIDs = hideable.filter { !$0.isSystemHidden }.map(\.id)
                                 if !selectableIDs.isEmpty {
                                     let allSelected = selectableIDs.allSatisfy { state.menuBarSelected.contains($0) }
-                                    Button(allSelected ? "取消全选" : "全选未隐藏") {
+                                    Button(allSelected ? L10n.tr("menubar.deselect_all") : L10n.tr("menubar.select_all_visible")) {
                                         MotionFeedback.haptic(.alignment)
                                         if allSelected {
                                             state.menuBarSelected.subtract(selectableIDs)
@@ -1417,7 +1427,7 @@ struct MenuPanel: View {
                                 .padding(.horizontal, 8)
 
                             HStack(spacing: 6) {
-                                Text("沙盒应用 · 请在系统设置中即时开关（\(sandboxed.count)）")
+                                Text(L10n.tr("menubar.section.sandboxed", sandboxed.count))
                                     .font(.system(size: 11, weight: .semibold))
                                     .foregroundStyle(Color.sereinSecondary)
                                 Spacer()
@@ -1441,13 +1451,13 @@ struct MenuPanel: View {
                                         Text(item.name)
                                             .font(.system(size: 12.5, weight: .medium))
                                             .lineLimit(1)
-                                        Text("容器受系统保护，不支持直接写入偏好")
+                                        Text(L10n.tr("menubar.sandboxed.subtitle"))
                                             .font(.system(size: 10.5))
                                             .foregroundStyle(Color.sereinSecondary)
                                             .lineLimit(1)
                                     }
                                     Spacer(minLength: 6)
-                                    Button("去设置") {
+                                    Button(L10n.tr("menubar.settings.button")) {
                                         MenuBarHiderTools.openMenuBarSystemSettings()
                                     }
                                     .buttonStyle(SubtlePillButtonStyle(compact: true))
@@ -1456,11 +1466,11 @@ struct MenuPanel: View {
                                 .padding(.vertical, 6)
                                 .contextMenu {
                                     if let path = item.appPath {
-                                        Button("在访达中显示") {
+                                        Button(L10n.tr("common.show_in_finder")) {
                                             NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
                                         }
                                     }
-                                    Button("拷贝 Bundle ID") {
+                                    Button(L10n.tr("common.copy_bundle_id")) {
                                         let pb = NSPasteboard.general
                                         pb.clearContents()
                                         pb.setString(item.bundleIdentifier, forType: .string)
@@ -1496,15 +1506,15 @@ struct MenuPanel: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1.5) {
                     Text(result.wasRestoring
-                         ? "已恢复 \(result.appliedNames.count) 个应用的原生显示"
-                         : "已为 \(result.appliedNames.count) 个应用写入原生隐藏")
+                         ? L10n.count("menubar.result.restored", result.appliedNames.count)
+                         : L10n.count("menubar.result.hidden", result.appliedNames.count))
                         .font(.system(size: 12, weight: .semibold))
                     if !affectedRunning.isEmpty {
-                        Text("重启对应运行中的应用后即可立即生效（彻底从菜单栏消失或恢复）")
+                        Text(L10n.tr("menubar.result.relaunch_hint"))
                             .font(.system(size: 10.5))
                             .foregroundStyle(Color.sereinSecondary)
                     } else if let firstFail = result.failed.first {
-                        Text("\(firstFail.name)：\(firstFail.reason)")
+                        Text("\(firstFail.name): \(firstFail.reason)")
                             .font(.system(size: 10.5))
                             .foregroundStyle(Color.sereinSecondary)
                     }
@@ -1520,13 +1530,13 @@ struct MenuPanel: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help("关闭提示")
-                .accessibilityLabel("关闭提示")
+                .help(L10n.tr("common.dismiss"))
+                .accessibilityLabel(L10n.tr("common.dismiss"))
             }
 
             if !affectedRunning.isEmpty && !selectedMenuBarCandidates.isEmpty {
                 HStack(spacing: 8) {
-                    Button("重启这 \(affectedRunning.count) 个应用立即生效") {
+                    Button(L10n.count("menubar.result.relaunch_now", affectedRunning.count)) {
                         relaunchMenuBarCandidates(affectedRunning)
                     }
                     .buttonStyle(SubtlePillButtonStyle(tint: ink, active: true, compact: true))
@@ -1553,33 +1563,33 @@ struct MenuPanel: View {
 
         VStack(alignment: .leading, spacing: 2.5) {
             if !selected.isEmpty {
-                Text(isRestoring ? "已选 \(selected.count) 项 · 将恢复原生显示" : "已选 \(selected.count) 项 · 将执行原生隐藏")
+                Text(isRestoring ? L10n.count("menubar.footer.selected_restore", selected.count) : L10n.count("menubar.footer.selected_hide", selected.count))
                     .font(.caption.weight(.medium))
                     .foregroundStyle(Color.primary)
                     .lineLimit(1)
-                Text("通过 macOS 原生 VisibleCC 偏好控制，可随时恢复")
+                Text(L10n.tr("menubar.footer.visiblecc_hint"))
                     .font(.caption2)
                     .foregroundStyle(Color.sereinSecondary)
                     .lineLimit(1)
             } else if !pendingRunning.isEmpty {
-                Text("\(pendingRunning.count) 个应用待重启生效")
+                Text(L10n.count("count.pending_relaunch", pendingRunning.count))
                     .font(.caption.weight(.medium))
                     .foregroundStyle(MeterTone.toneColor(.warning))
-                Text("点击右侧按钮或手动重启对应应用即可生效")
+                Text(L10n.tr("menubar.footer.relaunch_hint"))
                     .font(.caption2)
                     .foregroundStyle(Color.sereinSecondary)
             } else {
-                Text("勾选不关心的第三方图标")
+                Text(L10n.tr("menubar.footer.idle_title"))
                     .font(.caption.weight(.medium))
                     .foregroundStyle(Color.sereinSecondary)
-                Text("写入原生隐藏后，系统原生 >> 展开也不会再出现")
+                Text(L10n.tr("menubar.footer.idle_subtitle"))
                     .font(.caption2)
                     .foregroundStyle(Color.sereinSecondary)
             }
         }
         Spacer()
         if selected.isEmpty && !pendingRunning.isEmpty {
-            Button("重启生效 (\(pendingRunning.count))") {
+            Button(L10n.tr("menubar.footer.relaunch_button", pendingRunning.count)) {
                 relaunchMenuBarCandidates(pendingRunning)
             }
             .buttonStyle(ProminentFillButtonStyle(fill: MeterTone.buttonFillColor(.storage)))
@@ -1591,7 +1601,7 @@ struct MenuPanel: View {
                     Image(systemName: isRestoring ? "eye" : "eye.slash")
                         .font(.system(size: 11, weight: .semibold))
                         .accessibilityHidden(true)
-                    Text(isRestoring ? "恢复显示" : "执行隐藏")
+                    Text(isRestoring ? L10n.tr("menubar.footer.restore_button") : L10n.tr("menubar.footer.hide_button"))
                 }
             }
             .buttonStyle(ProminentFillButtonStyle(fill: MeterTone.buttonFillColor(isRestoring ? .normal : .storage)))
@@ -1683,10 +1693,10 @@ struct MenuPanel: View {
                             .background(ink.opacity(0.10), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("内存占用").font(.system(size: 12)).foregroundStyle(Color.sereinSecondary)
+                            Text(L10n.tr("memory.card.title")).font(.system(size: 12)).foregroundStyle(Color.sereinSecondary)
                             HStack(alignment: .firstTextBaseline, spacing: 4) {
                                 RollingMetricText(
-                                    text: readings.memory.map { formatMemoryBytes(Int64($0.used)) } ?? "暂不可读",
+                                    text: readings.memory.map { formatMemoryBytes(Int64($0.used)) } ?? L10n.tr("memory.card.unavailable"),
                                     numericValue: Double(usedBytes),
                                     countsDown: usedCountsDown
                                 )
@@ -1709,12 +1719,12 @@ struct MenuPanel: View {
                                 if state.reclaiming {
                                     ProgressView().controlSize(.mini).colorScheme(.dark)
                                 }
-                                Text(state.reclaiming ? "正在清理…" : "清理内存")
+                                Text(state.reclaiming ? L10n.tr("memory.reclaim.working") : L10n.tr("memory.reclaim.button"))
                             }
                         }
                         .buttonStyle(ProminentFillButtonStyle(fill: MeterTone.buttonFillColor(.storage)))
                         .disabled(state.reclaiming || hasOverlay)
-                        .help("需管理员授权。清理系统可释放缓存，活跃应用内存需退出对应应用释放")
+                        .help(L10n.tr("memory.reclaim.help"))
                     }
                     HStack(spacing: 8) {
                         MemoryMeter(
@@ -1723,7 +1733,7 @@ struct MenuPanel: View {
                             isBusy: state.reclaiming
                         )
                         .frame(height: 12)
-                        Text(readings.memory?.percent.map { "已用 \($0)%" } ?? "—")
+                        Text(readings.memory?.percent.map { L10n.tr("memory.used_percent", $0) } ?? "—")
                             .font(.system(size: 11, weight: .medium))
                             .monospacedDigit()
                             .foregroundStyle(Color.sereinSecondary)
@@ -1752,14 +1762,14 @@ struct MenuPanel: View {
 
             Divider()
             HStack(spacing: 7) {
-                Text("可退出的应用").font(.system(size: 12, weight: .semibold))
+                Text(L10n.tr("memory.section.quittable")).font(.system(size: 12, weight: .semibold))
                 Spacer()
-                Text("应用内存占用").font(.system(size: 11)).foregroundStyle(Color.sereinSecondary)
+                Text(L10n.tr("memory.section.footprint")).font(.system(size: 11)).foregroundStyle(Color.sereinSecondary)
                 Image(systemName: "info.circle")
                     .font(.system(size: 11))
                     .foregroundStyle(Color.sereinSecondary)
-                    .help("汇总应用主进程及其子进程树的实际物理内存占用")
-                    .accessibilityLabel("汇总应用主进程及其子进程树的实际物理内存占用")
+                    .help(L10n.tr("memory.section.footprint.help"))
+                    .accessibilityLabel(L10n.tr("memory.section.footprint.help"))
                 Button(action: updateRunning) {
                     Image(systemName: "arrow.clockwise")
                         .font(.system(size: 10.5, weight: .semibold))
@@ -1767,13 +1777,13 @@ struct MenuPanel: View {
                 .buttonStyle(SubtlePillButtonStyle(compact: true, iconOnly: true))
                 .disabled(hasOverlay)
                 .keyboardShortcut("r", modifiers: .command)
-                .help("刷新应用列表")
-                .accessibilityLabel("刷新应用列表")
+                .help(L10n.tr("memory.refresh.help"))
+                .accessibilityLabel(L10n.tr("memory.refresh.help"))
             }
             .padding(.horizontal, Self.inset).frame(height: 38)
 
             if state.running.isEmpty {
-                loading("没有可退出的用户应用", spinner: false)
+                loading(L10n.tr("memory.empty"), spinner: false)
             } else {
                 let maxRunningBytes = max(1, state.running.compactMap(\.bytes).max() ?? 1)
                 ScrollView {
@@ -1825,11 +1835,11 @@ struct MenuPanel: View {
                             HStack(spacing: 6) {
                                 PulseStatusDot(color: ink, size: 5, active: true)
                                     .frame(width: 9, height: 9)
-                                Text(state.screen == .junk ? "正在检索磁盘" : "正在分析关联文件")
+                                Text(state.screen == .junk ? L10n.tr("review.scanning.junk") : L10n.tr("review.scanning.uninstall"))
                                     .font(.system(size: 12, weight: .medium))
                                     .foregroundStyle(Color.sereinSecondary)
                                 if let count = state.scanProgress?.itemCount, count > 0 {
-                                    Text("\(count) 项")
+                                    Text(L10n.count("count.items", count))
                                         .font(.system(size: 10, weight: .semibold))
                                         .monospacedDigit()
                                         .foregroundStyle(ink)
@@ -1838,7 +1848,7 @@ struct MenuPanel: View {
                                 }
                             }
                         } else {
-                            Label(state.screen == .junk ? "扫描发现" : "关联文件",
+                            Label(state.screen == .junk ? L10n.tr("review.header.junk") : L10n.tr("review.header.uninstall"),
                                   systemImage: state.screen == .junk ? "internaldrive" : "doc.on.doc")
                                 .font(.system(size: 12, weight: .medium)).foregroundStyle(Color.sereinSecondary)
                         }
@@ -1859,7 +1869,7 @@ struct MenuPanel: View {
                                 scanJunk()
                             }
                         } label: {
-                            Label("重新扫描", systemImage: "arrow.clockwise")
+                            Label(L10n.tr("common.rescan"), systemImage: "arrow.clockwise")
                         }
                         .buttonStyle(SubtlePillButtonStyle())
                         .disabled(state.working || hasOverlay)
@@ -1895,13 +1905,13 @@ struct MenuPanel: View {
                         .foregroundStyle(Color.sereinSecondary)
                         .font(.system(size: 12))
                         .accessibilityHidden(true)
-                    TextField("", text: $state.junkSearch, prompt: Text("筛选文件名、分类或路径").foregroundColor(Color.sereinSecondary))
+                    TextField("", text: $state.junkSearch, prompt: Text(L10n.tr("review.filter.prompt")).foregroundColor(Color.sereinSecondary))
                         .textFieldStyle(.plain)
                         .font(.system(size: 12))
                         .focused($junkSearchFocused)
                         .onExitCommand { toggleJunkSearch() }
                     if !state.junkSearch.isEmpty {
-                        Text("匹配 \(filtered.count)/\(state.items.count)")
+                        Text(L10n.tr("review.filter.matched", filtered.count, state.items.count))
                             .font(.system(size: 10.5)).monospacedDigit().foregroundStyle(Color.sereinSecondary)
                         Button { state.junkSearch = "" } label: {
                             Image(systemName: "xmark.circle.fill")
@@ -1911,7 +1921,7 @@ struct MenuPanel: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("清除筛选")
+                        .accessibilityLabel(L10n.tr("common.clear_filter"))
                     }
                 }
                 .padding(.horizontal, 9).frame(height: 29)
@@ -1931,7 +1941,7 @@ struct MenuPanel: View {
             if !state.items.isEmpty && state.workKind == .idle {
                 VStack(spacing: 7) {
                     HStack(spacing: 6) {
-                        Text("已选 \(state.selected.count)/\(state.items.count) 项")
+                        Text(L10n.tr("review.selected_ratio", state.selected.count, state.items.count))
                             .font(.system(size: 11, weight: .medium))
                             .monospacedDigit()
                             .foregroundStyle(Color.sereinSecondary)
@@ -1945,7 +1955,7 @@ struct MenuPanel: View {
                             } label: {
                                 HStack(spacing: 4) {
                                     Circle().fill(MeterTone.toneColor(.normal)).frame(width: 5.5, height: 5.5)
-                                    Text("选推荐")
+                                    Text(L10n.tr("review.recommended_button"))
                                 }
                             }
                             .buttonStyle(SubtlePillButtonStyle(
@@ -1956,7 +1966,7 @@ struct MenuPanel: View {
                         }
                         let isSearchingJunk = state.screen == .junk && !state.junkSearch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                         if !isSearchingJunk {
-                            Button(allExpanded ? "收起全部" : "展开全部") {
+                            Button(allExpanded ? L10n.tr("review.collapse_all") : L10n.tr("review.expand_all")) {
                                 withAnimation(MotionFeedback.snappy) {
                                     if allExpanded {
                                         state.expanded.removeAll()
@@ -1968,7 +1978,7 @@ struct MenuPanel: View {
                             .buttonStyle(SubtlePillButtonStyle(compact: true))
                         }
                         if !state.selected.isEmpty {
-                            Button("清空") {
+                            Button(L10n.tr("common.clear")) {
                                 MotionFeedback.haptic(.alignment)
                                 withAnimation(MotionFeedback.quick) {
                                     state.selected.removeAll()
@@ -1983,14 +1993,14 @@ struct MenuPanel: View {
                             .font(.system(size: 10.5, weight: .semibold))
                             .foregroundStyle(activeDirectDelete ? MeterTone.toneColor(.critical) : Color.sereinSecondary)
                             .accessibilityHidden(true)
-                        Text(activeDirectDelete ? "直接删除，不经废纸篓" : "移到废纸篓，可撤销恢复")
+                        Text(activeDirectDelete ? L10n.tr("review.direct_delete.on") : L10n.tr("review.direct_delete.off"))
                             .font(.system(size: 11, weight: .medium))
                             .foregroundStyle(activeDirectDelete ? MeterTone.toneColor(.critical) : Color.sereinSecondary)
                         Spacer()
-                        Toggle("直接删除", isOn: activeDirectDeleteBinding.animation(MotionFeedback.quick))
+                        Toggle(L10n.tr("review.direct_delete.label"), isOn: activeDirectDeleteBinding.animation(MotionFeedback.quick))
                             .toggleStyle(AccentSwitchToggleStyle(onColor: MeterTone.buttonFillColor(.critical), compact: true, showLabel: false))
-                            .accessibilityLabel("直接删除")
-                            .help("开启后直接删除文件，不移动到废纸篓；关闭后移到废纸篓")
+                            .accessibilityLabel(L10n.tr("review.direct_delete.label"))
+                            .help(L10n.tr("review.direct_delete.help"))
                     }
                     .padding(.horizontal, 10).padding(.vertical, 5)
                     .background(
@@ -2022,7 +2032,7 @@ struct MenuPanel: View {
                         .font(.system(size: 12))
                         .foregroundStyle(MeterTone.toneColor(.warning))
                         .accessibilityHidden(true)
-                    Text(state.uninstallQuitStatus ?? "\(runningApp.name) 正在运行，卸载前需先退出")
+                    Text(state.uninstallQuitStatus ?? L10n.tr("review.running_warning", runningApp.name))
                         .font(.system(size: 12, weight: .medium))
                         .lineLimit(1)
                         .help(state.uninstallQuitStatus ?? "")
@@ -2033,9 +2043,9 @@ struct MenuPanel: View {
                         HStack(spacing: 4) {
                             if isStopping {
                                 ProgressView().controlSize(.mini)
-                                Text("退出中…")
+                                Text(L10n.tr("memory.row.quitting"))
                             } else {
-                                Text("退出应用")
+                                Text(L10n.tr("confirm.button.quit"))
                             }
                         }
                     }
@@ -2078,23 +2088,23 @@ struct MenuPanel: View {
                     let simBytes = result.deletedSimulators.reduce(Int64(0)) { $0 + $1.bytes }
                     let summaryParts: [String] = {
                         var parts: [String] = []
-                        if !result.deleted.isEmpty { parts.append("已直接删除 \(result.deleted.count) 项（\(formatBytes(deletedBytes))）") }
-                        if !result.moved.isEmpty { parts.append("已移到废纸篓 \(result.moved.count) 项（\(formatBytes(movedBytes))）") }
-                        if !result.deletedSimulators.isEmpty { parts.append("已删除 \(result.deletedSimulators.count) 台模拟器（\(formatBytes(simBytes))）") }
-                        if !result.archived.isEmpty { parts.append("已归档 \(result.archived.count) 项系统残留") }
+                        if !result.deleted.isEmpty { parts.append(L10n.count("review.summary.deleted", result.deleted.count, formatBytes(deletedBytes))) }
+                        if !result.moved.isEmpty { parts.append(L10n.count("review.summary.moved", result.moved.count, formatBytes(movedBytes))) }
+                        if !result.deletedSimulators.isEmpty { parts.append(L10n.count("review.summary.simulators", result.deletedSimulators.count, formatBytes(simBytes))) }
+                        if !result.archived.isEmpty { parts.append(L10n.count("review.summary.archived", result.archived.count)) }
                         return parts
                     }()
                     VStack(spacing: 11) {
                         AnimatedCheckmarkBadge(tint: MeterTone.toneColor(.normal), size: 38)
                         VStack(spacing: 3) {
-                            Text(isUninstallScreen ? "卸载完成" : "全部清理完成")
+                            Text(isUninstallScreen ? L10n.tr("review.complete.uninstall") : L10n.tr("review.complete.junk"))
                                 .font(.system(size: 13.5, weight: .semibold))
-                            Text(summaryParts.isEmpty ? "列表中的可清理项已处理完毕" : summaryParts.joined(separator: " · "))
+                            Text(summaryParts.isEmpty ? L10n.tr("review.complete.fallback") : summaryParts.joined(separator: " · "))
                                 .font(.system(size: 11.5))
                                 .foregroundStyle(Color.sereinSecondary)
                                 .multilineTextAlignment(.center)
                             if !state.inaccessible.isEmpty {
-                                Button("\(state.inaccessible.count) 处受保护路径未检查") {
+                                Button(L10n.count("count.protected_paths", state.inaccessible.count)) {
                                     withAnimation(MotionFeedback.trayEnter) {
                                         state.showPermissions = true
                                     }
@@ -2107,32 +2117,32 @@ struct MenuPanel: View {
                         }
                         HStack(spacing: 8) {
                             if !result.moved.isEmpty {
-                                Button("打开废纸篓") {
+                                Button(L10n.tr("common.open_trash")) {
                                     let trash = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash")
                                     NSWorkspace.shared.open(trash)
                                 }
                                 .buttonStyle(SubtlePillButtonStyle())
                             }
                             if let location = result.recoveryLocation {
-                                Button("恢复目录") {
+                                Button(L10n.tr("review.button.recovery_folder")) {
                                     NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: location)])
                                 }
                                 .buttonStyle(SubtlePillButtonStyle())
                             }
                             if isUninstallScreen {
-                                Button("返回应用列表") {
+                                Button(L10n.tr("review.button.app_list")) {
                                     state.moveResult = nil
                                     showApplications(direction: -1)
                                 }
                                 .buttonStyle(SubtlePillButtonStyle())
                             } else {
-                                Button("重新扫描") {
+                                Button(L10n.tr("common.rescan")) {
                                     state.moveResult = nil
                                     scanJunk()
                                 }
                                 .buttonStyle(SubtlePillButtonStyle())
                             }
-                            Button("返回总览") {
+                            Button(L10n.tr("review.button.overview")) {
                                 state.moveResult = nil
                                 show(.overview, direction: -1)
                             }
@@ -2143,11 +2153,11 @@ struct MenuPanel: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if state.items.isEmpty {
                     VStack(spacing: 9) {
-                        Text(state.inaccessible.isEmpty ? "没有可移除的项目" : "没有可移除的项目（部分路径未能读取）")
+                        Text(state.inaccessible.isEmpty ? L10n.tr("review.empty.none") : L10n.tr("review.empty.some_skipped"))
                             .font(.system(size: 12, weight: .medium))
                             .foregroundStyle(Color.sereinSecondary)
                         if !state.inaccessible.isEmpty {
-                            Button("查看未检查路径") {
+                            Button(L10n.tr("review.empty.view_skipped")) {
                                 withAnimation(MotionFeedback.trayEnter) {
                                     state.showPermissions = true
                                 }
@@ -2158,10 +2168,10 @@ struct MenuPanel: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if filtered.isEmpty {
                     VStack(spacing: 9) {
-                        Text("没有匹配的清理项目")
+                        Text(L10n.tr("review.empty.no_filter_matches"))
                             .font(.system(size: 12, weight: .medium))
                             .foregroundStyle(Color.sereinSecondary)
-                        Button("清除筛选") { state.junkSearch = "" }
+                        Button(L10n.tr("common.clear_filter")) { state.junkSearch = "" }
                             .buttonStyle(SubtlePillButtonStyle(compact: true))
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -2217,35 +2227,35 @@ struct MenuPanel: View {
                 }
                 VStack(alignment: .leading, spacing: 3) {
                     if hasSuccess && hasFailures {
-                        Text("部分操作已完成")
+                        Text(L10n.tr("review.banner.partial"))
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(bannerColor)
                     }
                     if !result.deleted.isEmpty {
-                        Text("已直接删除 \(result.deleted.count) 项（\(formatBytes(deletedBytes))）")
+                        Text(L10n.count("review.summary.deleted", result.deleted.count, formatBytes(deletedBytes)))
                             .font(.system(size: hasSuccess && hasFailures ? 11 : 12, weight: hasSuccess && hasFailures ? .regular : .semibold))
                             .foregroundStyle(hasSuccess && hasFailures ? Color.primary : bannerColor)
                     }
                     if !result.moved.isEmpty {
-                        Text("已移到废纸篓 \(result.moved.count) 项（\(formatBytes(movedBytes))）")
+                        Text(L10n.count("review.summary.moved", result.moved.count, formatBytes(movedBytes)))
                             .font(.system(size: hasSuccess && hasFailures ? 11 : 12, weight: hasSuccess && hasFailures ? .regular : .semibold))
                             .foregroundStyle(hasSuccess && hasFailures ? Color.primary : bannerColor)
                     }
                     if result.deleted.isEmpty && result.moved.isEmpty && (!result.deletedSimulators.isEmpty || archivedCount > 0) && !hasFailures {
-                        Text("已完成所选处理")
+                        Text(L10n.tr("review.banner.done"))
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(bannerColor)
                     } else if !hasSuccess && hasFailures {
-                        Text("未能完成所选操作")
+                        Text(L10n.tr("review.banner.failed"))
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(bannerColor)
                     }
                     if !result.deletedSimulators.isEmpty {
-                        Text("已删除 \(result.deletedSimulators.count) 台模拟器（\(formatBytes(simBytes))）")
+                        Text(L10n.count("review.summary.simulators", result.deletedSimulators.count, formatBytes(simBytes)))
                             .font(.system(size: 11))
                     }
                     if let location = result.recoveryLocation {
-                        Text("已归档 \(archivedCount) 项系统残留到 \(location)")
+                        Text(L10n.count("review.summary.archived_location", archivedCount, location))
                             .font(.system(size: 11))
                             .textSelection(.enabled)
                     }
@@ -2266,21 +2276,21 @@ struct MenuPanel: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help("关闭提示")
-                .accessibilityLabel("关闭结果提示")
+                .help(L10n.tr("common.dismiss"))
+                .accessibilityLabel(L10n.tr("common.dismiss_result"))
             }
 
             if !result.moved.isEmpty || result.recoveryLocation != nil {
                 HStack(spacing: 7) {
                     if !result.moved.isEmpty {
-                        Button("打开废纸篓") {
+                        Button(L10n.tr("common.open_trash")) {
                             let trash = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash")
                             NSWorkspace.shared.open(trash)
                         }
                         .buttonStyle(SubtlePillButtonStyle(compact: true))
                     }
                     if let location = result.recoveryLocation {
-                        Button("在访达中显示恢复目录") {
+                        Button(L10n.tr("review.button.show_recovery_folder")) {
                             NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: location)])
                         }
                         .buttonStyle(SubtlePillButtonStyle(compact: true))
@@ -2415,57 +2425,57 @@ struct MenuPanel: View {
         let selectedValue = selectedBytes
         let selectedCountsDown = selectedValue < state.previousSelectedBytes
         let footerPrefix: String = {
-            if state.selected.isEmpty { return activeDirectDelete ? "直接删除 ·" : "移到废纸篓 ·" }
-            if hasSimulators && !directDelete && hasRegular { return "含永久删除 ·" }
-            if isPermanent && hasSystemFile { return "含永久删除 ·" }
-            if isPermanent { return "将永久删除 ·" }
-            if hasSystemFile && hasRegular { return "含授权归档 ·" }
-            if hasSystemFile { return "需授权归档 ·" }
-            return "将移到废纸篓 ·"
+            if state.selected.isEmpty { return activeDirectDelete ? L10n.tr("footer.prefix.direct_empty") : L10n.tr("footer.prefix.trash_empty") }
+            if hasSimulators && !directDelete && hasRegular { return L10n.tr("footer.prefix.includes_permanent") }
+            if isPermanent && hasSystemFile { return L10n.tr("footer.prefix.includes_permanent") }
+            if isPermanent { return L10n.tr("footer.prefix.permanent") }
+            if hasSystemFile && hasRegular { return L10n.tr("footer.prefix.includes_archive") }
+            if hasSystemFile { return L10n.tr("footer.prefix.requires_archive") }
+            return L10n.tr("footer.prefix.trash")
         }()
         let footerButtonTitle: String = {
-            if directDelete && hasSimulators && !hasSystemFile { return "永久删除全部" }
-            if directDelete && hasSystemFile { return "确认删除" }
-            if directDelete { return "永久删除" }
-            if hasSimulators && !hasRegular && !hasSystemFile { return "永久删除模拟器" }
-            if hasSimulators { return "确认删除" }
-            if hasSystemFile { return "授权并清理" }
-            return activeDirectDelete && state.selected.isEmpty ? "永久删除" : "移到废纸篓"
+            if directDelete && hasSimulators && !hasSystemFile { return L10n.tr("footer.button.delete_all") }
+            if directDelete && hasSystemFile { return L10n.tr("footer.button.confirm_delete") }
+            if directDelete { return L10n.tr("footer.button.delete") }
+            if hasSimulators && !hasRegular && !hasSystemFile { return L10n.tr("footer.button.delete_simulators") }
+            if hasSimulators { return L10n.tr("footer.button.confirm_delete") }
+            if hasSystemFile { return L10n.tr("footer.button.authorize_clean") }
+            return activeDirectDelete && state.selected.isEmpty ? L10n.tr("footer.button.delete") : L10n.tr("footer.button.trash")
         }()
         let footerNote: String = {
             if state.selected.isEmpty {
-                return activeDirectDelete ? "直接删除模式，不经废纸篓" : "废纸篓模式，可撤销恢复"
+                return activeDirectDelete ? L10n.tr("footer.note.direct_empty") : L10n.tr("footer.note.trash_empty")
             }
             if directDelete && hasSimulators && hasSystemFile {
                 return state.inaccessible.isEmpty
-                    ? "已选 \(state.selected.count) 项 · 直接删除/模拟器/归档"
-                    : "直接删除/模拟器/归档"
+                    ? L10n.tr("footer.note.mixed_all", state.selected.count)
+                    : L10n.tr("footer.note.mixed_all_short")
             }
             if directDelete && hasSimulators {
-                return "已选 \(state.selected.count) 项 · 含直接删除及模拟器"
+                return L10n.tr("footer.note.direct_sim", state.selected.count)
             }
             if directDelete && hasSystemFile {
-                return "已选 \(state.selected.count) 项 · 含直接删除及授权归档项"
+                return L10n.tr("footer.note.direct_sys", state.selected.count)
             }
             if directDelete {
-                return "已选 \(state.selected.count) 项 · 直接删除，不经废纸篓"
+                return L10n.tr("footer.note.direct", state.selected.count)
             }
             if hasSimulators && !hasRegular && !hasSystemFile {
-                return "已选 \(state.selected.count) 项 · 永久删除不可恢复"
+                return L10n.tr("footer.note.sim_only", state.selected.count)
             }
             if hasSystemFile && !hasRegular && !hasSimulators {
-                return "已选 \(state.selected.count) 项 · 需管理员授权归档"
+                return L10n.tr("footer.note.sys_only", state.selected.count)
             }
             if hasSimulators && hasSystemFile {
-                return "已选 \(state.selected.count) 项 · 含永久删除及归档项"
+                return L10n.tr("footer.note.sim_sys", state.selected.count)
             }
             if hasSimulators {
-                return "已选 \(state.selected.count) 项 · 含永久删除项"
+                return L10n.tr("footer.note.has_sim", state.selected.count)
             }
             if hasSystemFile {
-                return "已选 \(state.selected.count) 项 · 含授权归档项"
+                return L10n.tr("footer.note.has_sys", state.selected.count)
             }
-            return "已选 \(state.selected.count) 项 · 废纸篓清空后释放"
+            return L10n.tr("footer.note.trash", state.selected.count)
         }()
 
         return HStack(spacing: 8) {
@@ -2473,7 +2483,7 @@ struct MenuPanel: View {
             case .overview:
                 Spacer()
             case .memory:
-                Text(state.memoryStatus ?? "清理内存需管理员授权；退出应用时可提示保存。")
+                Text(state.memoryStatus ?? L10n.tr("memory.footer.default"))
                     .font(.caption)
                     .foregroundStyle(state.memoryStatus != nil && state.memoryStatusTone != .unknown
                                      ? MeterTone.toneColor(state.memoryStatusTone)
@@ -2484,12 +2494,12 @@ struct MenuPanel: View {
             case .applications:
                 VStack(alignment: .leading, spacing: 2.5) {
                     Text(state.appListError ?? (state.search.isEmpty
-                        ? "\(state.apps.count) 个应用" : "匹配 \(matchingApps.count) 个应用"))
+                        ? L10n.count("count.apps", state.apps.count) : L10n.count("count.matching_apps", matchingApps.count)))
                         .font(.caption)
                         .foregroundStyle(state.appListError != nil ? MeterTone.toneColor(.warning) : Color.sereinSecondary)
                         .lineLimit(state.appInaccessible.isEmpty ? 2 : 1)
                     if !state.appInaccessible.isEmpty {
-                        Button("\(state.appInaccessible.count) 处未检查") {
+                        Button(L10n.count("count.unchecked", state.appInaccessible.count)) {
                             withAnimation(MotionFeedback.trayEnter) {
                                 state.showPermissions = true
                             }
@@ -2506,22 +2516,22 @@ struct MenuPanel: View {
             case .junk, .uninstall:
                 if state.workKind == .scanning && state.items.isEmpty {
                     VStack(alignment: .leading, spacing: 2.5) {
-                        Text("完成后将自动勾选安全推荐项")
+                        Text(L10n.tr("footer.scanning.title"))
                             .font(.caption.weight(.medium))
                             .foregroundStyle(Color.sereinSecondary)
                             .lineLimit(1)
-                        Text("可随时点击取消中断扫描")
+                        Text(L10n.tr("footer.scanning.subtitle"))
                             .font(.caption2)
                             .foregroundStyle(Color.sereinSecondary)
                             .lineLimit(1)
                     }
                 } else if state.items.isEmpty {
                     VStack(alignment: .leading, spacing: 2.5) {
-                        Text(state.moveResult?.hasSuccess == true ? "已处理完成" : "暂无可移除项")
+                        Text(state.moveResult?.hasSuccess == true ? L10n.tr("footer.empty.done") : L10n.tr("footer.empty.none"))
                             .font(.caption.weight(.medium))
                             .foregroundStyle(Color.sereinSecondary)
                         if !state.inaccessible.isEmpty {
-                            Button("\(state.inaccessible.count) 处未检查") {
+                            Button(L10n.count("count.unchecked", state.inaccessible.count)) {
                                 withAnimation(MotionFeedback.trayEnter) {
                                     state.showPermissions = true
                                 }
@@ -2548,11 +2558,11 @@ struct MenuPanel: View {
                         }
                         HStack(spacing: 4) {
                             if uninstallMissingApp {
-                                Text("需先勾选主程序")
+                                Text(L10n.tr("footer.uninstall.missing_app"))
                                     .font(.caption2.weight(.medium))
                                     .foregroundStyle(MeterTone.toneColor(.warning))
                                 if case let .uninstall(app) = state.screen {
-                                    Button("勾选主程序") {
+                                    Button(L10n.tr("footer.uninstall.select_app")) {
                                         MotionFeedback.haptic(.alignment)
                                         state.selected.insert(app.id)
                                     }
@@ -2570,7 +2580,7 @@ struct MenuPanel: View {
                                     Text("·")
                                         .font(.caption2)
                                         .foregroundStyle(Color.sereinSecondary)
-                                    Button("\(state.inaccessible.count) 处未检查") {
+                                    Button(L10n.count("count.unchecked", state.inaccessible.count)) {
                                         withAnimation(MotionFeedback.trayEnter) {
                                             state.showPermissions = true
                                         }
@@ -2594,7 +2604,7 @@ struct MenuPanel: View {
                         HStack(spacing: 5) {
                             if state.workKind == .moving {
                                 ProgressView().controlSize(.mini).colorScheme(.dark)
-                                Text("正在清理…")
+                                Text(L10n.tr("footer.button.cleaning"))
                             } else {
                                 Image(systemName: (isPermanent || (activeDirectDelete && state.selected.isEmpty)) ? "flame.fill" : hasSystemFile ? "lock.shield" : "trash")
                                     .font(.system(size: 11, weight: .semibold))
@@ -2634,10 +2644,11 @@ struct MenuPanel: View {
         let grouped = Dictionary(grouping: items, by: \.category)
         let isUninstall: Bool
         if case .uninstall = state.screen { isUninstall = true } else { isUninstall = false }
+        let appCategoryTitle = ScanCategory.application.title
         return grouped.keys.sorted { lhs, rhs in
             if isUninstall {
-                if lhs == "应用程序" && rhs != "应用程序" { return true }
-                if rhs == "应用程序" && lhs != "应用程序" { return false }
+                if lhs == appCategoryTitle && rhs != appCategoryTitle { return true }
+                if rhs == appCategoryTitle && lhs != appCategoryTitle { return false }
             }
             let lBytes = (grouped[lhs] ?? []).reduce(Int64(0)) { $0 + $1.bytes }
             let rBytes = (grouped[rhs] ?? []).reduce(Int64(0)) { $0 + $1.bytes }
@@ -2829,7 +2840,7 @@ struct MenuPanel: View {
         guard !state.reclaiming && !hasOverlay else { return }
         state.reclaiming = true
         state.memoryStatusTone = .unknown
-        state.memoryStatus = "等待系统授权或清理完成…"
+        state.memoryStatus = L10n.tr("memory.status.waiting")
         coordinator.beginModalInteraction()
         Task {
             let outcome = await Task.detached(priority: .utility) { SystemMetrics.reclaim() }.value
@@ -2966,13 +2977,13 @@ struct MenuPanel: View {
         picker.treatsFilePackagesAsDirectories = false
         picker.canChooseFiles = true
         picker.canChooseDirectories = false
-        picker.message = "选择要卸载的应用程序"
+        picker.message = L10n.tr("apps.picker.message")
         NSApplication.shared.activate(ignoringOtherApps: true)
         let response = picker.runModal()
         coordinator.endModalInteraction(reopenIfClosed: true)
         guard response == .OK, let url = picker.url else { return }
         guard let app = tools.application(at: url) else {
-            state.appListError = "这个路径无法作为可卸载的应用处理。"
+            state.appListError = L10n.tr("apps.error.invalid_path")
             return
         }
         state.appListError = nil
@@ -3004,11 +3015,11 @@ struct MenuPanel: View {
 
     private func showInvalidDropMessage() {
         if state.screen == .applications {
-            state.appListError = "该文件不是可卸载的应用程序。"
+            state.appListError = L10n.tr("apps.error.invalid_drop")
         } else {
             state.toastTask?.cancel()
             withAnimation(MotionFeedback.quick) {
-                state.overviewToast = "该文件不是可卸载的应用程序。"
+                state.overviewToast = L10n.tr("apps.error.invalid_drop")
             }
             state.toastTask = Task { @MainActor in
                 do { try await Task.sleep(for: .seconds(3)) }
@@ -3077,7 +3088,7 @@ struct MenuPanel: View {
                 let fromMemory = state.memoryQuitPIDs.remove(app.processIdentifier) != nil
                 if fromMemory {
                     state.memoryStatusTone = .normal
-                    state.memoryStatus = "\(app.localizedName ?? "应用") 已退出。"
+                    state.memoryStatus = L10n.tr("memory.status.terminated", app.localizedName ?? L10n.tr("common.app_fallback"))
                 }
                 if state.screen == .memory {
                     updateRunning()
@@ -3102,7 +3113,7 @@ struct MenuPanel: View {
             state.terminatingPIDs.insert(target.id)
             state.memoryQuitPIDs.insert(target.id)
             state.memoryStatusTone = .unknown
-            state.memoryStatus = "已请求退出 \(target.name)。如有保存提示，请先处理。"
+            state.memoryStatus = L10n.tr("memory.status.requested", target.name)
             Task { @MainActor in
                 try? await Task.sleep(for: .seconds(4))
                 guard state.terminatingPIDs.contains(target.id) else { return }
@@ -3112,16 +3123,16 @@ struct MenuPanel: View {
                     if state.screen == .memory {
                         updateRunning()
                         state.memoryStatusTone = .normal
-                        state.memoryStatus = "\(target.name) 已退出。"
+                        state.memoryStatus = L10n.tr("memory.status.terminated", target.name)
                     }
                 } else if state.screen == .memory {
                     state.memoryStatusTone = .warning
-                    state.memoryStatus = "\(target.name) 尚未退出，请确认是否有保存提示或手动退出。"
+                    state.memoryStatus = L10n.tr("memory.status.not_yet", target.name)
                 }
             }
         } else {
             state.memoryStatusTone = .warning
-            state.memoryStatus = "无法请求 \(target.name) 退出。"
+            state.memoryStatus = L10n.tr("memory.status.failed", target.name)
         }
     }
 
@@ -3140,10 +3151,10 @@ struct MenuPanel: View {
             }
         }
         if requestedPIDs.isEmpty {
-            state.uninstallQuitStatus = "无法请求 \(app.name) 退出，请手动退出。"
+            state.uninstallQuitStatus = L10n.tr("review.uninstall.quit_failed", app.name)
             return
         }
-        state.uninstallQuitStatus = "已请求退出 \(app.name)，如有保存提示请先处理。"
+        state.uninstallQuitStatus = L10n.tr("review.uninstall.quit_requested", app.name)
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(4))
             var stillPending = false
@@ -3154,7 +3165,7 @@ struct MenuPanel: View {
             syncRunningBundleIDs()
             guard stillPending, case let .uninstall(current) = state.screen, current.id == app.id else { return }
             if isAppRunning(app) {
-                state.uninstallQuitStatus = "\(app.name) 尚未退出，请先保存或手动退出。"
+                state.uninstallQuitStatus = L10n.tr("review.uninstall.quit_not_yet", app.name)
             } else {
                 state.uninstallQuitStatus = nil
             }
@@ -3240,11 +3251,11 @@ struct MenuPanel: View {
         if case let .uninstall(app) = state.screen {
             uninstalling = app
             guard !state.items.contains(where: { $0.id == app.id }) || state.selected.contains(app.id) else {
-                state.moveResult = MoveResult(failures: ["请先选中应用程序。"])
+                state.moveResult = MoveResult(failures: [L10n.tr("review.uninstall.select_app_first_error")])
                 return
             }
             if !matchingRunningApps(for: app).isEmpty {
-                state.moveResult = MoveResult(failures: ["\(app.name) 正在运行。退出应用后再卸载。"])
+                state.moveResult = MoveResult(failures: [L10n.tr("review.uninstall.running_error", app.name)])
                 return
             }
         } else {
@@ -3413,7 +3424,7 @@ private struct AppRowView: View {
                     HStack(spacing: 6) {
                         Text(app.name).font(.system(size: 13, weight: .medium)).lineLimit(1)
                         if isRunning {
-                            Text("运行中")
+                            Text(L10n.tr("common.running"))
                                 .font(.system(size: 10, weight: .medium))
                                 .foregroundStyle(MeterTone.toneColor(.normal))
                                 .padding(.horizontal, 5).padding(.vertical, 1)
@@ -3469,11 +3480,11 @@ private struct AppRowView: View {
             withAnimation(MotionFeedback.quick) { isHovered = hovering }
         }
         .contextMenu {
-            Button("分析关联文件", action: action)
-            Button("在访达中显示") {
+            Button(L10n.tr("apps.context.inspect"), action: action)
+            Button(L10n.tr("common.show_in_finder")) {
                 NSWorkspace.shared.activateFileViewerSelecting([app.url])
             }
-            Button("拷贝路径") {
+            Button(L10n.tr("common.copy_path")) {
                 let pb = NSPasteboard.general
                 pb.clearContents()
                 pb.setString(app.url.path, forType: .string)
@@ -3507,7 +3518,7 @@ private struct RunningAppRowView: View {
                     .font(.system(size: 12))
                     .monospacedDigit()
                     .foregroundStyle(Color.sereinSecondary)
-                    .help(entry.bytes == nil ? "系统权限限制，无法读取此进程内存" : "")
+                    .help(entry.bytes == nil ? L10n.tr("memory.row.restricted") : "")
                 if entry.bytes != nil {
                     ZStack(alignment: .leading) {
                         Capsule().fill(Color.primary.opacity(0.10))
@@ -3523,15 +3534,15 @@ private struct RunningAppRowView: View {
                 HStack(spacing: 4) {
                     if isTerminating {
                         ProgressView().controlSize(.mini)
-                        Text("退出中…")
+                        Text(L10n.tr("memory.row.quitting"))
                     } else {
-                        Text("退出")
+                        Text(L10n.tr("memory.row.quit"))
                     }
                 }
             }
             .buttonStyle(SubtlePillButtonStyle(compact: true))
             .disabled(isTerminating)
-            .accessibilityLabel("退出 \(entry.name)")
+            .accessibilityLabel(L10n.tr("memory.row.quit_accessibility", entry.name))
         }
         .padding(.horizontal, 8)
         .frame(height: 41)
@@ -3573,7 +3584,7 @@ private struct CategoryHeaderView: View {
                 tint: tint,
                 fillColor: fillColor,
                 disabled: !canToggle,
-                label: "选择\(category)",
+                label: L10n.tr("review.category.select", category),
                 action: onToggleSelect
             )
             Button(action: onToggleExpand) {
@@ -3593,7 +3604,7 @@ private struct CategoryHeaderView: View {
                         .lineLimit(1)
                         .truncationMode(.tail)
                     if isRecommended {
-                        Text("推荐")
+                        Text(L10n.tr("review.category.recommended"))
                             .font(.system(size: 10, weight: .semibold))
                             .foregroundStyle(MeterTone.toneColor(.normal))
                             .padding(.horizontal, 5).padding(.vertical, 1)
@@ -3619,7 +3630,7 @@ private struct CategoryHeaderView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityHint(expanded ? "收起项目" : "展开项目")
+            .accessibilityHint(expanded ? L10n.tr("review.category.collapse_hint") : L10n.tr("review.category.expand_hint"))
         }
         .padding(.horizontal, 8)
         .frame(height: 38)
@@ -3669,9 +3680,9 @@ private struct CandidateRowView: View {
                         .font(.system(size: 12, weight: .medium))
                         .lineLimit(1)
                     if item.simulatorID != nil {
-                        tag("永久删除", tone: .critical)
+                        tag(L10n.tr("review.tag.permanent"), tone: .critical)
                     } else if item.requiresAdministrator {
-                        tag("需管理员", tone: .warning)
+                        tag(L10n.tr("review.tag.admin"), tone: .warning)
                     }
                 }
                 Text(item.url.path)
@@ -3705,8 +3716,8 @@ private struct CandidateRowView: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .help("在访达中显示")
-                        .accessibilityLabel("在访达中显示 \(item.displayName)")
+                        .help(L10n.tr("common.show_in_finder"))
+                        .accessibilityLabel(L10n.tr("common.show_item_in_finder", item.displayName))
                         .transition(.opacity)
                     }
                     Text(formatBytes(item.bytes))
@@ -3747,7 +3758,7 @@ private struct CandidateRowView: View {
         .animation(MotionFeedback.quick, value: isSelected)
         .contentShape(rowShape)
         .onTapGesture { onToggle() }
-        .accessibilityAction(named: Text(isSelected ? "取消选择" : "选择")) {
+        .accessibilityAction(named: Text(isSelected ? L10n.tr("common.deselect") : L10n.tr("common.select"))) {
             guard !isDisabled, item.blockedReason == nil else { return }
             onToggle()
         }
@@ -3755,10 +3766,10 @@ private struct CandidateRowView: View {
             withAnimation(MotionFeedback.quick) { isHovered = hovering }
         }
         .contextMenu {
-            Button("在访达中显示") {
+            Button(L10n.tr("common.show_in_finder")) {
                 NSWorkspace.shared.activateFileViewerSelecting([item.url])
             }
-            Button("拷贝路径") {
+            Button(L10n.tr("common.copy_path")) {
                 let pb = NSPasteboard.general
                 pb.clearContents()
                 pb.setString(item.url.path, forType: .string)
@@ -3824,15 +3835,15 @@ private struct MenuBarHideRowView: View {
                         .font(.system(size: 12.5, weight: .medium))
                         .lineLimit(1)
                     if item.isSystemHidden && needsRelaunch && item.isRunning {
-                        badge("待重启生效", color: MeterTone.toneColor(.warning))
+                        badge(L10n.tr("menubar.badge.pending_relaunch"), color: MeterTone.toneColor(.warning))
                     } else if item.isSystemHidden {
-                        badge("已原生隐藏", color: MeterTone.toneColor(.normal))
+                        badge(L10n.tr("menubar.badge.hidden"), color: MeterTone.toneColor(.normal))
                     } else if item.hasLivePosition && item.isInOverflow {
-                        badge("折叠区", color: tint)
+                        badge(L10n.tr("menubar.badge.overflow"), color: tint)
                     } else if item.hasLivePosition {
-                        badge("常驻栏", color: tint)
+                        badge(L10n.tr("menubar.badge.pinned"), color: tint)
                     } else if item.isRunning {
-                        badge("运行中", color: Color.sereinSecondary)
+                        badge(L10n.tr("common.running"), color: Color.sereinSecondary)
                     }
                 }
                 if let note = item.note {
@@ -3846,10 +3857,10 @@ private struct MenuBarHideRowView: View {
             Spacer(minLength: 6)
 
             if needsRelaunch && item.isRunning {
-                Button("重启生效", action: onRelaunch)
+                Button(L10n.tr("menubar.action.relaunch"), action: onRelaunch)
                     .buttonStyle(SubtlePillButtonStyle(tint: tint, active: true, compact: true))
             } else if item.isSystemHidden {
-                Button("恢复", action: onQuickRestore)
+                Button(L10n.tr("menubar.action.restore"), action: onQuickRestore)
                     .buttonStyle(SubtlePillButtonStyle(compact: true))
             }
         }
@@ -3864,17 +3875,17 @@ private struct MenuBarHideRowView: View {
         }
         .contentShape(rowShape)
         .onTapGesture { onToggleSelect() }
-        .accessibilityAction(named: Text(isSelected ? "取消选择" : "选择"), onToggleSelect)
+        .accessibilityAction(named: Text(isSelected ? L10n.tr("common.deselect") : L10n.tr("common.select")), onToggleSelect)
         .onHover { hovering in
             withAnimation(MotionFeedback.quick) { isHovered = hovering }
         }
         .contextMenu {
             if let path = item.appPath {
-                Button("在访达中显示") {
+                Button(L10n.tr("common.show_in_finder")) {
                     NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
                 }
             }
-            Button("拷贝 Bundle ID") {
+            Button(L10n.tr("common.copy_bundle_id")) {
                 let pb = NSPasteboard.general
                 pb.clearContents()
                 pb.setString(item.bundleIdentifier, forType: .string)
